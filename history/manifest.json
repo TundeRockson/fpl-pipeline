@@ -1,0 +1,57 @@
+{
+  "source": "https://github.com/vaastav/Fantasy-Premier-League",
+  "source_commit": "7ca01d3821a68ced454cd1f2195be40ed697629b",
+  "downloaded_at": "2026-12-30T21:18:33+00:00",
+  "seasons": [
+    {
+      "season": "2016-17",
+      "gameweek_rows": 23679,
+      "players": 683
+    },
+    {
+      "season": "2017-18",
+      "gameweek_rows": 22467,
+      "players": 647
+    },
+    {
+      "season": "2018-19",
+      "gameweek_rows": 21790,
+      "players": 624
+    },
+    {
+      "season": "2019-20",
+      "gameweek_rows": 22560,
+      "players": 666
+    },
+    {
+      "season": "2020-21",
+      "gameweek_rows": 24365,
+      "players": 713
+    },
+    {
+      "season": "2021-22",
+      "gameweek_rows": 25447,
+      "players": 737
+    },
+    {
+      "season": "2022-23",
+      "gameweek_rows": 26505,
+      "players": 778
+    },
+    {
+      "season": "2023-24",
+      "gameweek_rows": 29725,
+      "players": 865
+    },
+    {
+      "season": "2024-25",
+      "gameweek_rows": 27605,
+      "players": 804
+    },
+    {
+      "season": "2025-26",
+      "gameweek_rows": 29757,
+      "players": 841
+    }
+  ]
+}
