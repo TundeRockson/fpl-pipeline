@@ -47,8 +47,8 @@ jobs:
 
       - name: Commit it to the snapshots branch
         run: |
-          git config user.name "fpl-pipeline"
-          git config user.email "fpl-pipeline@users.noreply.github.com"
+          git config user.name "TundeRockson"
+          git config user.email "tunderockson@gmail.com"
           if git ls-remote --exit-code --heads origin snapshots >/dev/null; then
             git fetch --depth 1 origin +snapshots:snapshots
             git worktree add "$RUNNER_TEMP/data" snapshots
