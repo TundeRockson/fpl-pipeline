@@ -1,0 +1,34 @@
+# data stays out of main; the daily job writes it to the snapshots branch
+snapshots/
+data/
+
+# dbt
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+
+# python
+__pycache__/
+.venv/
+venv/
+*.pyc
+.pytest_cache/
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.json.key
+gcp-key*.json
+.user.yml
+
+# airflow
+airflow/logs/
+airflow/plugins/
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store

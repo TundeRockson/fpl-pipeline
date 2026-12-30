@@ -1,0 +1,69 @@
+name: daily snapshot
+
+on:
+  schedule:
+    # 06:17 UTC, after FPL's overnight price changes
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AIRFLOW_VERSION: "3.4.1"
+      AIRFLOW_HOME: ${{ runner.temp }}/airflow
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      FPL_SNAPSHOT_DIR: ${{ runner.temp }}/out
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Airflow and the pipeline
+        run: |
+          pip install "apache-airflow==${AIRFLOW_VERSION}" -r requirements-ingest.txt \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-3.12.txt"
+
+      - name: Run the DAG
+        run: |
+          day="$(date -u +%F)"
+          airflow db migrate
+          airflow dags test fpl_daily "$day"
+          test -f "$FPL_SNAPSHOT_DIR/$day/manifest.json"
+          cp "$FPL_SNAPSHOT_DIR/$day/manifest.json" "$RUNNER_TEMP/manifest.json"
+
+      - name: Commit it to the snapshots branch
+        run: |
+          git config user.name "fpl-pipeline"
+          git config user.email "fpl-pipeline@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin snapshots >/dev/null; then
+            git fetch --depth 1 origin +snapshots:snapshots
+            git worktree add "$RUNNER_TEMP/data" snapshots
+          else
+            git worktree add --orphan -b snapshots "$RUNNER_TEMP/data"
+          fi
+          cd "$RUNNER_TEMP/data"
+          mkdir -p data runs
+          cp -r "$RUNNER_TEMP/out/." data/
+          python - "$RUNNER_TEMP/manifest.json" <<'EOF' >> runs/log.jsonl
+          import json, sys
+          m = json.load(open(sys.argv[1]))
+          print(json.dumps({k: m[k] for k in ("snapshot_date", "fetched_at", "current_gameweek",
+                                               "players", "players_with_news", "fixtures")}))
+          EOF
+          git add data runs
+          git commit -m "Snapshot $(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshot_date"])' "$RUNNER_TEMP/manifest.json")"
+          git push origin snapshots
