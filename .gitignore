@@ -1,7 +1,7 @@
 # data stays out of main; the daily job writes it to the snapshots branch
 snapshots/
-store/
-forecasts/
+/store/
+/forecasts/
 data/
 
 # dbt
