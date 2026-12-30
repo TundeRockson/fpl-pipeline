@@ -1,6 +1,6 @@
 """Daily FPL pipeline. The same DAG runs on the laptop and, once a day, in GitHub Actions.
 
-Snapshot, load, build, freeze. Loading, dbt and the freeze run in a separate Python
+Snapshot, load, parse news, build, freeze. Loading, dbt and the freeze run in a separate Python
 environment (FPL_PYTHON) so dbt's dependencies never have to agree with Airflow's.
 """
 
@@ -46,7 +46,16 @@ def fpl_daily():
         from fpl.load import load_duckdb
 
         return load_duckdb(database, os.path.join(store, "data"), os.path.join(store, "history"),
-                           os.path.join(store, "forecasts"))
+                           os.path.join(store, "forecasts"), os.path.join(store, "news", "parsed.csv"))
+
+    @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False)
+    def parse_news(database, store):
+        import os
+
+        from fpl.news import parse_new_lines
+
+        # rules first; Claude only sees lines no rule matches, and only if ANTHROPIC_API_KEY is set
+        return parse_new_lines(database, os.path.join(store, "news", "parsed.csv"))
 
     @task.bash(env={**os.environ, "FPL_DUCKDB_PATH": DATABASE, "DBT_PROFILES_DIR": "."}, cwd=f"{PROJECT}/dbt")
     def build():
@@ -60,7 +69,7 @@ def fpl_daily():
 
         return freeze_forecast(database, os.path.join(store, "forecasts"))
 
-    (take_snapshot() >> load(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE))
+    (take_snapshot() >> load(DATABASE, STORE) >> parse_news(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE))
 
 
 fpl_daily()

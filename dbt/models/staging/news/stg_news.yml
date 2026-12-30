@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_news__parsed
+    description: >
+      Parsed player news. parser says which parser filled the row: rules, model, or review when
+      neither could. Review rows have no fields and never reach the marts.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [news, news_added_date]
+    columns:
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [injury, illness, fitness, suspension, international_duty, loan_out, left_club, other]
+      - name: parser
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [rules, model, review]
+          - accepted_values:
+              name: news_lines_waiting_for_review
+              arguments:
+                values: [rules, model]
+              config:
+                severity: warn

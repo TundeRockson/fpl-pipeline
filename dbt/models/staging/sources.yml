@@ -15,3 +15,5 @@ sources:
       - name: history_players
       - name: forecasts
         description: Frozen forecasts, one CSV per gameweek, read back from the snapshots branch.
+      - name: news_parsed
+        description: Player news parsed by fpl/news.py, one row per news line and posted date.

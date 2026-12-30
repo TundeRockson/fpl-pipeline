@@ -54,6 +54,9 @@ jobs:
           "$RUNNER_TEMP/analytics/bin/pip" install -r requirements.txt
 
       - name: Run the DAG
+        env:
+          # optional: without it, news lines no rule matches wait in the review queue
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           day="$(date -u +%F)"
           airflow db migrate
@@ -74,6 +77,8 @@ jobs:
                                                "players", "players_with_news", "fixtures")}))
           EOF
           git add data runs
-          if [ -d forecasts ]; then git add forecasts; fi
+          for extra in forecasts news; do
+            if [ -d "$extra" ]; then git add "$extra"; fi
+          done
           git commit -m "Snapshot $day"
           git push origin snapshots

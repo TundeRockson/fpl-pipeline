@@ -25,6 +25,16 @@ def main(argv=None):
     load.add_argument("--snapshots", default="snapshots")
     load.add_argument("--history", default="data/history")
     load.add_argument("--forecasts", default="forecasts")
+    load.add_argument("--news", default="news/parsed.csv")
+
+    news = sub.add_parser("parse-news", help="parse news lines not seen before; the model is used if ANTHROPIC_API_KEY is set")
+    news.add_argument("--database", default="fpl.duckdb")
+    news.add_argument("--cache", default="news/parsed.csv")
+
+    ev = sub.add_parser("eval-news", help="score the rules, and optionally the model, against hand labels")
+    ev.add_argument("--labels", default="evals/news_labels.csv")
+    ev.add_argument("--model", action="store_true", help="also score the model (needs ANTHROPIC_API_KEY)")
+    ev.add_argument("--min-accuracy", type=float, help="exit 1 if any rules field scores below this")
 
     frz = sub.add_parser("freeze", help="save the next gameweek's forecast if its deadline hasn't passed")
     frz.add_argument("--database", default="fpl.duckdb")
@@ -39,16 +49,26 @@ def main(argv=None):
         elif args.command == "history":
             from fpl.history import download_history
             result = download_history(args.out)
+        elif args.command == "parse-news":
+            from fpl.news import parse_new_lines
+            result = parse_new_lines(args.database, args.cache)
+        elif args.command == "eval-news":
+            from fpl.news import evaluate
+            result = evaluate(args.labels, use_model=args.model)
+            if args.min_accuracy is not None and min(result["rules"]["accuracy"].values()) < args.min_accuracy:
+                print(json.dumps(result, indent=2, default=str))
+                print(f"rules accuracy fell below {args.min_accuracy}", file=sys.stderr)
+                return 1
         elif args.command == "freeze":
             from fpl.forecast import freeze
             result = freeze(args.database, args.out)
         else:
             from fpl.load import load_duckdb
-            result = load_duckdb(args.database, args.snapshots, args.history, args.forecasts)
+            result = load_duckdb(args.database, args.snapshots, args.history, args.forecasts, args.news)
     except SchemaDrift as err:
         print(f"schema drift: {err}", file=sys.stderr)
         return 2
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, default=str))
     return 0
 
 

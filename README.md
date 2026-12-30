@@ -26,13 +26,25 @@ set of requests a day and pauses between them.
 4. **Load.** `python -m fpl load-duckdb` puts snapshots and history in the warehouse's `raw` schema. Snapshot
    rows keep each API record as JSON, so a new or renamed field never breaks a load.
 5. **Model.** dbt turns the raw tables into staging, intermediate and mart models, with tests at every layer.
-6. **Forecast.** `python -m fpl freeze` saves the next gameweek's forecast to `forecasts/<season>/` on the
+6. **News.** `python -m fpl parse-news` turns each new line of player news into fields: reason, body part,
+   expected return date, chance of playing, and the club for a transfer. Rules handle FPL's usual templates;
+   Claude (`claude-haiku-5-5`, with structured output) sees only lines no rule matches, at most 40 a run, and
+   only when `ANTHROPIC_API_KEY` is set. A line neither can read goes to a review queue, and a dbt test warns
+   while any are waiting. Each line is parsed once and kept in `news/parsed.csv` on the `snapshots` branch.
+7. **Forecast.** `python -m fpl freeze` saves the next gameweek's forecast to `forecasts/<season>/` on the
    `snapshots` branch. Each run before the deadline replaces it with a fresher one; after the deadline the file
    is never written again, and the branch's commit history shows when each version was saved. Once the
    gameweek is played, `forecast_scores` measures it.
 
-The DAG runs these as four tasks: snapshot, load, build, freeze. Loading, dbt and the freeze run in a separate
+The DAG runs these as five tasks: snapshot, load, parse news, build, freeze. Everything after the snapshot runs in a separate
 Python environment so dbt's dependencies never have to agree with Airflow's.
+
+## Rules against a model
+
+On 30 December 2026, four rules read 133 of the 136 distinct news lines in the API. FPL writes nearly all of
+them from a template. So the model isn't the main parser; it's the challenger. Both are scored field by field
+on hand-labeled lines in `evals/news_labels.csv` with `python -m fpl eval-news` (add `--model` to score Claude
+too). CI scores the rules on every push and never calls the model, so it costs nothing.
 
 ## The forecast
 
@@ -70,6 +82,7 @@ again over only the players who played, since the many who don't play flatter ev
 | `stg_history__gameweeks` | One row per player per fixture, past seasons |
 | `int_players` | One row per player per season, keyed on the player code that survives FPL's yearly id reset |
 | `player_gameweeks` | One row per player per gameweek, every season since 2016-17, under a model contract |
+| `stg_news__parsed` | One row per news line and posted date, with the parser that read it |
 | `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
 | `stg_forecasts__frozen` | One row per player per frozen gameweek forecast |
 | `forecast_scores` | One row per frozen gameweek and method, once the gameweek has finished |
@@ -82,6 +95,7 @@ python -m fpl snapshot --out snapshots       # today's snapshot
 python -m fpl backfill-live --out snapshots  # every finished gameweek of the season in progress
 python -m fpl history --out data             # past seasons, at the pinned commit
 python -m fpl load-duckdb --database fpl.duckdb --snapshots snapshots --history data/history --forecasts forecasts
+python -m fpl parse-news --database fpl.duckdb --cache news/parsed.csv
 python -m pytest -q tests
 
 cd dbt

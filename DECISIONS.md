@@ -5,6 +5,10 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-30 | News is parsed by rules first; Claude only sees lines no rule matches | Four rules read 133 of 136 lines; paying a model to do a regex's job would be waste, and the head-to-head is the more honest result |
+| 2026-12-30 | Each news line is parsed once and cached with its posted date | The model is paid once per line, the same text in a later season resolves its date against its own posted date, and reruns cost nothing |
+| 2026-12-30 | The model gets at most 40 calls a run; lines past that go to review | A hard ceiling on spend if FPL changes its templates and every line suddenly misses the rules |
+| 2026-12-30 | An "expected back" day and month without a year takes the posted year, or the next year when the month is more than a month earlier than the posting | FPL never writes the year; "2 Jan" posted in December means January of the next year |
 | 2026-12-30 | Forecasts are frozen to CSV on the `snapshots` branch, rewritten until the deadline and never after | A forecast only counts if it existed before the deadline, and git's history is the proof of when |
 | 2026-12-30 | Forecast version 1 is minutes times shrunk points per 90, scored against last-four average and FPL's `ep_next` | A plain first version gives later ones a fair bar; beating FPL's own number is the real test |
 | 2026-12-30 | A forecast is built from finished gameweeks only | A gameweek in progress has partial points that would drag averages down |

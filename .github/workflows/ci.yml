@@ -23,6 +23,15 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q tests
 
+      - name: Score the news rules on the hand-labeled lines
+        # the model is scored by hand, not here, so CI never spends money
+        run: |
+          if [ -f evals/news_labels.csv ]; then
+            python -m fpl eval-news --labels evals/news_labels.csv
+          else
+            echo "no labels yet"
+          fi
+
   dbt:
     runs-on: ubuntu-latest
     env:
@@ -51,7 +60,7 @@ jobs:
         run: |
           python -m fpl load-duckdb --database fpl.duckdb \
             --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/snapshots/history" \
-            --forecasts "$RUNNER_TEMP/snapshots/forecasts"
+            --forecasts "$RUNNER_TEMP/snapshots/forecasts" --news "$RUNNER_TEMP/snapshots/news/parsed.csv"
 
       - name: dbt build
         working-directory: dbt

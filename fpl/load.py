@@ -44,7 +44,7 @@ def snapshot_rows(snapshot_root):
                                         "record_id": record["id"], "payload": json.dumps(record)}
 
 
-def load_duckdb(database, snapshot_root, history_dir, forecast_dir=None):
+def load_duckdb(database, snapshot_root, history_dir, forecast_dir=None, news_cache=None):
     import duckdb
 
     con = duckdb.connect(str(database))
@@ -80,4 +80,7 @@ def load_duckdb(database, snapshot_root, history_dir, forecast_dir=None):
                     + ", ".join(f"{c} varchar" for c in COLUMNS) + ")")
     counts["forecasts"] = con.execute("select count(*) from raw.forecasts").fetchone()[0]
     con.close()
+
+    from fpl.news import load_cache
+    load_cache(database, news_cache)
     return counts
