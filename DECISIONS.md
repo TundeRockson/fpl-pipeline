@@ -1,0 +1,26 @@
+# Decisions
+
+Every design choice and data fix, newest first, with the date it was made. If something in the code looks odd,
+the reason should be here.
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-30 | The season of a snapshot is worked out from the year of its gameweek 1 deadline, not set by hand | A typed-in season would mislabel every snapshot from August 2027 on unless someone remembered to change it |
+| 2026-12-30 | Past seasons are pinned to vaastav/Fantasy-Premier-League commit `7ca01d3` and archived on the `snapshots` branch | The dataset is volunteer-run; the project shouldn't depend on it staying online or unchanged |
+| 2026-12-30 | Where our snapshots and the vaastav dataset cover the same season, our snapshots win | One source per season, so no player gameweek is counted twice |
+| 2026-12-30 | 2019-20 gameweeks 39 to 47 are mapped back to 30 to 38 in staging | After the COVID pause, FPL numbered the restarted gameweeks 39 to 47 |
+| 2026-12-30 | 2022-23 keeps 37 gameweeks | Gameweek 7 was postponed after the Queen's death and its fixtures moved into other gameweeks; nothing is missing |
+| 2026-12-30 | Players are keyed on `player_code` across seasons | FPL's `id` resets every season; `code` stays with the player |
+| 2026-12-30 | Mart columns are cast to explicit types and the mart has a dbt model contract | DuckDB sums whole numbers into a 128-bit type, which the contract caught; types should only change on purpose |
+| 2026-12-30 | Raw snapshot rows store each API record as JSON; staging picks the fields | A new or renamed API field never breaks a load, and the raw history keeps every field |
+| 2026-12-30 | A JSON helper macro (`json_field`) works in both DuckDB and BigQuery | The same models run locally on DuckDB and in BigQuery |
+| 2026-12-30 | A DAG run for any date other than today is skipped | The API only shows the present, so a snapshot can't be taken for a past date |
+| 2026-12-30 | Until BigQuery is set up, snapshots are committed to a `snapshots` branch | Keeps main to code only, and a daily commit counts as activity, so GitHub doesn't turn off the schedule after 60 quiet days |
+| 2026-12-30 | The daily run is at 06:17 UTC | After FPL's overnight price changes |
+| 2026-12-30 | Snapshots started on 30 December 2026, in gameweek 18 of 2026-27, with that season's 17 finished gameweeks backfilled the same day | That's when the project started; points per gameweek can be pulled later, prices and ownership can't |
+
+## Known limitations
+
+| Since | Limitation |
+| --- | --- |
+| 2026-12-30 | For seasons built from our snapshots, `player_gameweeks.team_code` is the player's team on the newest snapshot, so a player who moves club mid-season shows his new club for earlier gameweeks |

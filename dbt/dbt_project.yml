@@ -6,9 +6,6 @@ model-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
 
-vars:
-  current_season: "2026-27"
-
 models:
   fpl:
     staging:

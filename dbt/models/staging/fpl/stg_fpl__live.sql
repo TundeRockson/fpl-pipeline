@@ -1,20 +1,30 @@
--- one row per player per gameweek this season, from the newest snapshot of that gameweek
+-- one row per player per gameweek, from the newest snapshot of that gameweek
 with
 
 snapshots as (
     select * from {{ source('raw', 'snapshot_live') }}
 ),
 
+snapshot_seasons as (
+    select * from {{ ref('stg_fpl__snapshot_seasons') }}
+),
+
 newest as (
     select
-        *,
-        row_number() over (partition by gameweek, record_id order by snapshot_date desc) as recency
+        snapshot_seasons.season,
+        snapshots.*,
+        row_number() over (
+            partition by snapshot_seasons.season, snapshots.gameweek, snapshots.record_id
+            order by snapshots.snapshot_date desc
+        ) as recency
     from snapshots
+    inner join snapshot_seasons
+        on cast(snapshots.snapshot_date as date) = snapshot_seasons.snapshot_date
 ),
 
 final as (
     select
-        '{{ var("current_season") }}' as season,
+        season,
         cast(gameweek as {{ dbt.type_int() }}) as gameweek,
         cast(record_id as {{ dbt.type_int() }}) as player_id,
         cast({{ json_field('payload', 'stats.minutes') }} as {{ dbt.type_int() }}) as minutes,

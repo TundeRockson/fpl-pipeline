@@ -14,6 +14,7 @@ players as (
 ),
 
 history_by_gameweek as (
+    -- past seasons our own snapshots don't cover
     select
         season,
         player_id,
@@ -27,6 +28,7 @@ history_by_gameweek as (
         sum(expected_goals) as expected_goals,
         sum(expected_assists) as expected_assists
     from history_gameweeks
+    where season not in (select distinct season from current_gameweeks)
     group by season, player_id, gameweek
 ),
 

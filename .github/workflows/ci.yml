@@ -41,18 +41,16 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt
 
-      - name: Get the snapshots
+      - name: Get the snapshots and archived history
         run: |
           git fetch --depth 1 origin snapshots
           git worktree add "$RUNNER_TEMP/snapshots" FETCH_HEAD
 
-      - name: Download past seasons
-        run: python -m fpl history --out "$RUNNER_TEMP/data"
-
       - name: Load DuckDB
+        # past seasons come from the archived copy on the snapshots branch, not the live source
         run: |
           python -m fpl load-duckdb --database fpl.duckdb \
-            --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/data/history"
+            --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/snapshots/history"
 
       - name: dbt build
         working-directory: dbt

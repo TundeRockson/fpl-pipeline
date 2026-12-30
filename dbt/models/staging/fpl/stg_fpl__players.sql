@@ -4,9 +4,14 @@ snapshots as (
     select * from {{ source('raw', 'snapshot_players') }}
 ),
 
+snapshot_seasons as (
+    select * from {{ ref('stg_fpl__snapshot_seasons') }}
+),
+
 final as (
     select
-        cast(snapshot_date as date) as snapshot_date,
+        snapshot_seasons.season,
+        snapshot_seasons.snapshot_date,
         cast({{ json_field('payload', 'id') }} as {{ dbt.type_int() }}) as player_id,
         cast({{ json_field('payload', 'code') }} as {{ dbt.type_int() }}) as player_code,
         {{ json_field('payload', 'web_name') }} as web_name,
@@ -24,6 +29,8 @@ final as (
         cast({{ json_field('payload', 'minutes') }} as {{ dbt.type_int() }}) as season_minutes,
         cast({{ json_field('payload', 'total_points') }} as {{ dbt.type_int() }}) as season_points
     from snapshots
+    inner join snapshot_seasons
+        on cast(snapshots.snapshot_date as date) = snapshot_seasons.snapshot_date
 )
 
 select * from final

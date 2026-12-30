@@ -1,12 +1,17 @@
 """Past seasons from the vaastav/Fantasy-Premier-League dataset, normalised to one set of columns."""
 
 import io
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-BASE_URL = "https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data"
+# pinned to one commit, so a rebuild years from now reads exactly the same files
+SOURCE_REPO = "https://github.com/vaastav/Fantasy-Premier-League"
+SOURCE_COMMIT = "7ca01d3821a68ced454cd1f2195be40ed697629b"
+BASE_URL = f"https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/{SOURCE_COMMIT}/data"
 SEASONS = [f"{y}-{str(y + 1)[-2:]}" for y in range(2016, 2026)]
 
 # every column we keep; seasons that don't have one get nulls
@@ -72,4 +77,11 @@ def download_history(out_dir, seasons=SEASONS):
         _conform(gameweeks, GAMEWEEK_COLUMNS, season).to_parquet(gw_path, index=False)
         _conform(players, PLAYER_COLUMNS, season).to_parquet(pl_path, index=False)
         written.append({"season": season, "gameweek_rows": len(gameweeks), "players": len(players)})
+    manifest = {
+        "source": SOURCE_REPO,
+        "source_commit": SOURCE_COMMIT,
+        "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "seasons": written,
+    }
+    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return written

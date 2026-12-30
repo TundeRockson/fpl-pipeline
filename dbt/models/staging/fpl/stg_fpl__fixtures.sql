@@ -4,15 +4,36 @@ snapshots as (
     select * from {{ source('raw', 'snapshot_fixtures') }}
 ),
 
-latest as (
-    select *
+snapshot_seasons as (
+    select * from {{ ref('stg_fpl__snapshot_seasons') }}
+),
+
+with_season as (
+    select
+        snapshot_seasons.season,
+        snapshots.*
     from snapshots
-    where snapshot_date = (select max(snapshot_date) from snapshots)
+    inner join snapshot_seasons
+        on cast(snapshots.snapshot_date as date) = snapshot_seasons.snapshot_date
+),
+
+ranked as (
+    select
+        *,
+        max(cast(snapshot_date as date)) over (partition by season) as newest_snapshot_date
+    from with_season
+),
+
+latest as (
+    -- the newest snapshot of each season
+    select *
+    from ranked
+    where cast(snapshot_date as date) = newest_snapshot_date
 ),
 
 final as (
     select
-        '{{ var("current_season") }}' as season,
+        season,
         cast({{ json_field('payload', 'id') }} as {{ dbt.type_int() }}) as fixture_id,
         cast({{ json_field('payload', 'event') }} as {{ dbt.type_int() }}) as gameweek,
         cast({{ json_field('payload', 'kickoff_time') }} as {{ dbt.type_timestamp() }}) as kickoff_at,

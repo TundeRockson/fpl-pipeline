@@ -49,3 +49,11 @@ models:
     columns:
       - name: player_code
         data_tests: [not_null]
+
+  - name: stg_fpl__snapshot_seasons
+    description: The season each snapshot belongs to, from the year of its gameweek 1 deadline.
+    columns:
+      - name: snapshot_date
+        data_tests: [unique, not_null]
+      - name: season
+        data_tests: [not_null]

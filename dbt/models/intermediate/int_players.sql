@@ -5,42 +5,55 @@ history_players as (
     select * from {{ ref('stg_history__players') }}
 ),
 
-current_players as (
+snapshot_players as (
     select * from {{ ref('stg_fpl__players') }}
 ),
 
-current_teams as (
+snapshot_teams as (
     select * from {{ ref('stg_fpl__teams') }}
 ),
 
-latest_current as (
+latest_snapshot_players as (
+    -- each season's players as of the newest snapshot of that season
     select *
-    from current_players
-    where snapshot_date = (select max(snapshot_date) from current_players)
+    from (
+        select
+            *,
+            max(snapshot_date) over (partition by season) as newest_snapshot_date
+        from snapshot_players
+    ) as ranked
+    where snapshot_date = newest_snapshot_date
 ),
 
-current_season as (
+from_snapshots as (
     select
-        '{{ var("current_season") }}' as season,
-        latest_current.player_id,
-        latest_current.player_code,
-        latest_current.web_name,
-        latest_current.first_name,
-        latest_current.second_name,
-        latest_current.position_id,
-        latest_current.team_id,
-        current_teams.team_code
-    from latest_current
-    left join current_teams
-        on latest_current.team_id = current_teams.team_id
+        latest_snapshot_players.season,
+        latest_snapshot_players.player_id,
+        latest_snapshot_players.player_code,
+        latest_snapshot_players.web_name,
+        latest_snapshot_players.first_name,
+        latest_snapshot_players.second_name,
+        latest_snapshot_players.position_id,
+        latest_snapshot_players.team_id,
+        snapshot_teams.team_code
+    from latest_snapshot_players
+    left join snapshot_teams
+        on latest_snapshot_players.season = snapshot_teams.season
+        and latest_snapshot_players.team_id = snapshot_teams.team_id
+),
+
+from_history as (
+    -- our own snapshots win for any season they cover
+    select season, player_id, player_code, web_name, first_name, second_name, position_id, team_id, team_code
+    from history_players
+    where season not in (select distinct season from from_snapshots)
 ),
 
 final as (
-    select season, player_id, player_code, web_name, first_name, second_name, position_id, team_id, team_code
-    from history_players
+    select * from from_history
     union all
     select season, player_id, player_code, web_name, first_name, second_name, position_id, team_id, team_code
-    from current_season
+    from from_snapshots
 )
 
 select * from final
