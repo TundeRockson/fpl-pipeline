@@ -15,10 +15,47 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-ingest.txt
+          cache-dependency-path: requirements*.txt
 
       - name: Install
-        run: pip install -r requirements-ingest.txt pytest
+        run: pip install -r requirements.txt
 
-      - name: Tests
+      - name: Unit tests
         run: python -m pytest -q tests
+
+  dbt:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: .
+      FPL_DUCKDB_PATH: ${{ github.workspace }}/fpl.duckdb
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Get the snapshots
+        run: |
+          git fetch --depth 1 origin snapshots
+          git worktree add "$RUNNER_TEMP/snapshots" FETCH_HEAD
+
+      - name: Download past seasons
+        run: python -m fpl history --out "$RUNNER_TEMP/data"
+
+      - name: Load DuckDB
+        run: |
+          python -m fpl load-duckdb --database fpl.duckdb \
+            --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/data/history"
+
+      - name: dbt build
+        working-directory: dbt
+        run: |
+          dbt deps
+          dbt build

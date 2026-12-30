@@ -1,0 +1,16 @@
+fpl:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FPL_DUCKDB_PATH', '../fpl.duckdb') }}"
+      threads: 4
+    prod:
+      type: bigquery
+      method: "{{ env_var('BQ_AUTH_METHOD', 'oauth') }}"
+      project: "{{ env_var('BQ_PROJECT', '') }}"
+      dataset: fpl
+      location: US
+      threads: 4
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 1000000000

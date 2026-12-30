@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_fpl__players
+    description: Every player in every daily snapshot.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, player_id]
+    columns:
+      - name: player_code
+        data_tests: [not_null]
+      - name: position_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+  - name: stg_fpl__live
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gameweek, player_id]
+    columns:
+      - name: minutes
+        data_tests: [not_null]
+
+  - name: stg_fpl__fixtures
+    columns:
+      - name: fixture_id
+        data_tests: [unique, not_null]
+
+  - name: stg_history__gameweeks
+    columns:
+      - name: gameweek
+        description: 1 to 38 in every season, after the 2019-20 renumbering is undone.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 38
+
+  - name: stg_history__players
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, player_id]
+    columns:
+      - name: player_code
+        data_tests: [not_null]

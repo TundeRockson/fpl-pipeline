@@ -1,0 +1,25 @@
+name: fpl
+version: "1.0.0"
+profile: fpl
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  current_season: "2026-27"
+
+models:
+  fpl:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+flags:
+  duckdb_float_as_double: true

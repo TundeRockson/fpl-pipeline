@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: player_gameweeks
+    description: One row per player per gameweek, every season from 2016-17 to now.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, gameweek, player_code]
+    columns:
+      - name: season
+        data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+      - name: gameweek
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: player_code
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+        data_tests: [not_null]
+      - name: player_id
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: web_name
+        data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+      - name: position_id
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: team_code
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: fixtures
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: minutes
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: starts
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: total_points
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: goals
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: assists
+        data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
+      - name: expected_goals
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+      - name: expected_assists
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+      - name: expected_goal_involvements
+        data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"

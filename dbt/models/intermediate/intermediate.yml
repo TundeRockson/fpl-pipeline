@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_players
+    description: One row per player per season. player_code is the key that survives the yearly id reset.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, player_id]
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, player_code]
+
+  - name: int_player_gameweeks
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, gameweek, player_id]
+    columns:
+      - name: player_code
+        description: Every gameweek row has to find its player.
+        data_tests: [not_null]

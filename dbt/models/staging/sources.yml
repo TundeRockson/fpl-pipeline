@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Loaded by fpl/load.py. Snapshot tables keep each API record as JSON.
+    tables:
+      - name: snapshot_players
+      - name: snapshot_teams
+      - name: snapshot_gameweeks
+      - name: snapshot_fixtures
+      - name: snapshot_live
+      - name: history_gameweeks
+        description: Past seasons from the vaastav dataset, one row per player per fixture.
+      - name: history_players

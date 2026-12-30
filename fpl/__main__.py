@@ -17,12 +17,26 @@ def main(argv=None):
     back = sub.add_parser("backfill-live", help="pull every finished gameweek this season")
     back.add_argument("--out", default="snapshots")
 
+    hist = sub.add_parser("history", help="download past seasons from the vaastav dataset")
+    hist.add_argument("--out", default="data")
+
+    load = sub.add_parser("load-duckdb", help="load snapshots and history into a local DuckDB")
+    load.add_argument("--database", default="fpl.duckdb")
+    load.add_argument("--snapshots", default="snapshots")
+    load.add_argument("--history", default="data/history")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
             result = take_snapshot(args.out, args.date)
-        else:
+        elif args.command == "backfill-live":
             result = backfill_live(args.out)
+        elif args.command == "history":
+            from fpl.history import download_history
+            result = download_history(args.out)
+        else:
+            from fpl.load import load_duckdb
+            result = load_duckdb(args.database, args.snapshots, args.history)
     except SchemaDrift as err:
         print(f"schema drift: {err}", file=sys.stderr)
         return 2
