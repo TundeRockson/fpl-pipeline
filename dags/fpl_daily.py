@@ -1,11 +1,19 @@
-"""Daily FPL pipeline. The same DAG runs on the laptop and, once a day, in GitHub Actions."""
+"""Daily FPL pipeline. The same DAG runs on the laptop and, once a day, in GitHub Actions.
+
+Snapshot, load, build, freeze. Loading, dbt and the freeze run in a separate Python
+environment (FPL_PYTHON) so dbt's dependencies never have to agree with Airflow's.
+"""
 
 import os
 from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import dag, task
 
-SNAPSHOT_DIR = os.environ.get("FPL_SNAPSHOT_DIR", "snapshots")
+STORE = os.path.abspath(os.environ.get("FPL_STORE", "store"))
+DATABASE = os.path.abspath(os.environ.get("FPL_DUCKDB_PATH", "fpl.duckdb"))
+PROJECT = os.environ.get("FPL_PROJECT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ANALYTICS_PYTHON = os.environ.get("FPL_PYTHON", "python3")
+DBT = os.environ.get("FPL_DBT", "dbt")
 
 
 @dag(
@@ -28,10 +36,31 @@ def fpl_daily():
         today = datetime.now(timezone.utc).date().isoformat()
         if ds != today:
             raise AirflowSkipException(f"run is for {ds}, snapshots can only be taken for {today}")
-        manifest = snapshot(SNAPSHOT_DIR, ds)
+        manifest = snapshot(os.path.join(STORE, "data"), ds)
         return {k: manifest[k] for k in ("snapshot_date", "current_gameweek", "players")}
 
-    take_snapshot()
+    @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False)
+    def load(database, store):
+        import os
+
+        from fpl.load import load_duckdb
+
+        return load_duckdb(database, os.path.join(store, "data"), os.path.join(store, "history"),
+                           os.path.join(store, "forecasts"))
+
+    @task.bash(env={**os.environ, "FPL_DUCKDB_PATH": DATABASE, "DBT_PROFILES_DIR": "."}, cwd=f"{PROJECT}/dbt")
+    def build():
+        return f"{DBT} deps --quiet && {DBT} build"
+
+    @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False)
+    def freeze(database, store):
+        import os
+
+        from fpl.forecast import freeze as freeze_forecast
+
+        return freeze_forecast(database, os.path.join(store, "forecasts"))
+
+    (take_snapshot() >> load(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE))
 
 
 fpl_daily()

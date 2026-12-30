@@ -26,7 +26,11 @@ x-airflow-common:
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-local_only_jwt_secret}
     AIRFLOW__API_AUTH__JWT_ISSUER: airflow
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-    FPL_SNAPSHOT_DIR: /opt/airflow/project/snapshots
+    FPL_STORE: /opt/airflow/project/store
+    FPL_DUCKDB_PATH: /opt/airflow/project/fpl.duckdb
+    FPL_PROJECT: /opt/airflow/project
+    FPL_PYTHON: /home/airflow/analytics/bin/python
+    FPL_DBT: /home/airflow/analytics/bin/dbt
     PYTHONPATH: /opt/airflow/project
   volumes:
     - ./dags:/opt/airflow/dags

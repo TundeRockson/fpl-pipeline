@@ -36,7 +36,9 @@ final as (
         season,
         cast({{ json_field('payload', 'id') }} as {{ dbt.type_int() }}) as gameweek,
         cast({{ json_field('payload', 'deadline_time') }} as {{ dbt.type_timestamp() }}) as deadline_at,
-        cast({{ json_field('payload', 'finished') }} as {{ dbt.type_boolean() }}) as is_finished
+        cast({{ json_field('payload', 'finished') }} as {{ dbt.type_boolean() }}) as is_finished,
+        cast({{ json_field('payload', 'is_current') }} as {{ dbt.type_boolean() }}) as is_current,
+        cast({{ json_field('payload', 'is_next') }} as {{ dbt.type_boolean() }}) as is_next
     from latest
 )
 

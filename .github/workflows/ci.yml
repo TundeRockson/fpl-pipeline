@@ -50,7 +50,8 @@ jobs:
         # past seasons come from the archived copy on the snapshots branch, not the live source
         run: |
           python -m fpl load-duckdb --database fpl.duckdb \
-            --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/snapshots/history"
+            --snapshots "$RUNNER_TEMP/snapshots/data" --history "$RUNNER_TEMP/snapshots/history" \
+            --forecasts "$RUNNER_TEMP/snapshots/forecasts"
 
       - name: dbt build
         working-directory: dbt

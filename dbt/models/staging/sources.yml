@@ -13,3 +13,5 @@ sources:
       - name: history_gameweeks
         description: Past seasons from the vaastav dataset, one row per player per fixture.
       - name: history_players
+      - name: forecasts
+        description: Frozen forecasts, one CSV per gameweek, read back from the snapshots branch.

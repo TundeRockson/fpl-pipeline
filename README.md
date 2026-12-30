@@ -1,7 +1,8 @@
 # fpl-pipeline
 
 A daily data pipeline for Fantasy Premier League. It snapshots the public FPL API every morning, keeps ten
-past seasons alongside the snapshots, and models all of it in dbt. The same Airflow DAG runs on a laptop for
+past seasons alongside the snapshots, models all of it in dbt, and saves a points forecast for each gameweek
+before its deadline, so every forecast can be checked against what happened. The same Airflow DAG runs on a laptop for
 development and once a day in GitHub Actions.
 
 Daily snapshots began on 30 December 2026, during gameweek 18 of the 2026-27 season. Points history goes back to
@@ -25,6 +26,28 @@ set of requests a day and pauses between them.
 4. **Load.** `python -m fpl load-duckdb` puts snapshots and history in the warehouse's `raw` schema. Snapshot
    rows keep each API record as JSON, so a new or renamed field never breaks a load.
 5. **Model.** dbt turns the raw tables into staging, intermediate and mart models, with tests at every layer.
+6. **Forecast.** `python -m fpl freeze` saves the next gameweek's forecast to `forecasts/<season>/` on the
+   `snapshots` branch. Each run before the deadline replaces it with a fresher one; after the deadline the file
+   is never written again, and the branch's commit history shows when each version was saved. Once the
+   gameweek is played, `forecast_scores` measures it.
+
+The DAG runs these as four tasks: snapshot, load, build, freeze. Loading, dbt and the freeze run in a separate
+Python environment so dbt's dependencies never have to agree with Airflow's.
+
+## The forecast
+
+Version 1, first frozen for gameweek 19 of 2026-27 (deadline 1 January 2027, 18:30 UTC), is deliberately
+simple so later versions have something honest to beat:
+
+- **Expected minutes** are the player's average over the last four finished gameweeks, times his chance of
+  playing from FPL's injury news, times the number of fixtures his team has that gameweek.
+- **Points per 90** come from his last six gameweeks, blended with his position's average as if he'd also played
+  270 minutes at that rate. A player with little time stays close to the average; a regular is mostly himself.
+- **Forecast** = expected minutes / 90 × points per 90.
+
+It is scored against two baselines frozen at the same moment: the player's average points over his last four
+gameweeks, and FPL's own expected points (`ep_next`). Scores are mean absolute error over every player, and
+again over only the players who played, since the many who don't play flatter every method.
 
 ## Repository layout
 
@@ -47,6 +70,9 @@ set of requests a day and pauses between them.
 | `stg_history__gameweeks` | One row per player per fixture, past seasons |
 | `int_players` | One row per player per season, keyed on the player code that survives FPL's yearly id reset |
 | `player_gameweeks` | One row per player per gameweek, every season since 2016-17, under a model contract |
+| `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
+| `stg_forecasts__frozen` | One row per player per frozen gameweek forecast |
+| `forecast_scores` | One row per frozen gameweek and method, once the gameweek has finished |
 
 ## Running it
 
@@ -55,12 +81,14 @@ pip install -r requirements.txt
 python -m fpl snapshot --out snapshots       # today's snapshot
 python -m fpl backfill-live --out snapshots  # every finished gameweek of the season in progress
 python -m fpl history --out data             # past seasons, at the pinned commit
-python -m fpl load-duckdb --database fpl.duckdb --snapshots snapshots --history data/history
+python -m fpl load-duckdb --database fpl.duckdb --snapshots snapshots --history data/history --forecasts forecasts
 python -m pytest -q tests
 
 cd dbt
 DBT_PROFILES_DIR=. FPL_DUCKDB_PATH=../fpl.duckdb dbt deps
 DBT_PROFILES_DIR=. FPL_DUCKDB_PATH=../fpl.duckdb dbt build
+cd ..
+python -m fpl freeze --database fpl.duckdb --out forecasts  # only writes before the deadline
 ```
 
 Airflow runs locally in Docker:

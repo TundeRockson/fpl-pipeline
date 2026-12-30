@@ -44,7 +44,7 @@ def snapshot_rows(snapshot_root):
                                         "record_id": record["id"], "payload": json.dumps(record)}
 
 
-def load_duckdb(database, snapshot_root, history_dir):
+def load_duckdb(database, snapshot_root, history_dir, forecast_dir=None):
     import duckdb
 
     con = duckdb.connect(str(database))
@@ -68,5 +68,16 @@ def load_duckdb(database, snapshot_root, history_dir):
             con.execute(f"create or replace table raw.{table} as "
                         f"select * from read_parquet({files}, union_by_name = true)")
             counts[table] = con.execute(f"select count(*) from raw.{table}").fetchone()[0]
+
+    # frozen forecasts, read back so they can be scored once the gameweek is played
+    from fpl.forecast import COLUMNS
+    files = sorted(str(p) for p in Path(forecast_dir).glob("*/gameweek-*.csv")) if forecast_dir else []
+    if files:
+        con.execute(f"create or replace table raw.forecasts as "
+                    f"select * from read_csv({files}, header = true, all_varchar = true, union_by_name = true)")
+    else:
+        con.execute("create or replace table raw.forecasts ("
+                    + ", ".join(f"{c} varchar" for c in COLUMNS) + ")")
+    counts["forecasts"] = con.execute("select count(*) from raw.forecasts").fetchone()[0]
     con.close()
     return counts

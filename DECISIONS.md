@@ -5,6 +5,10 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-30 | Forecasts are frozen to CSV on the `snapshots` branch, rewritten until the deadline and never after | A forecast only counts if it existed before the deadline, and git's history is the proof of when |
+| 2026-12-30 | Forecast version 1 is minutes times shrunk points per 90, scored against last-four average and FPL's `ep_next` | A plain first version gives later ones a fair bar; beating FPL's own number is the real test |
+| 2026-12-30 | A forecast is built from finished gameweeks only | A gameweek in progress has partial points that would drag averages down |
+| 2026-12-30 | Load, dbt and the freeze run in their own Python environment, called from the DAG | dbt's pinned dependencies and Airflow's constraints file can't be relied on to agree |
 | 2026-12-30 | The season of a snapshot is worked out from the year of its gameweek 1 deadline, not set by hand | A typed-in season would mislabel every snapshot from August 2027 on unless someone remembered to change it |
 | 2026-12-30 | Past seasons are pinned to vaastav/Fantasy-Premier-League commit `7ca01d3` and archived on the `snapshots` branch | The dataset is volunteer-run; the project shouldn't depend on it staying online or unchanged |
 | 2026-12-30 | Where our snapshots and the vaastav dataset cover the same season, our snapshots win | One source per season, so no player gameweek is counted twice |
@@ -23,4 +27,5 @@ the reason should be here.
 
 | Since | Limitation |
 | --- | --- |
+| 2026-12-30 | A gameweek forecast can be frozen before the previous gameweek has finished (gameweek 20's deadline is 5 January 2027, while gameweek 19 runs to 2 January), so it may only use gameweeks up to two back |
 | 2026-12-30 | For seasons built from our snapshots, `player_gameweeks.team_code` is the player's team on the newest snapshot, so a player who moves club mid-season shows his new club for earlier gameweeks |

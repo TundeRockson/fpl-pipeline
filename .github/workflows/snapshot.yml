@@ -25,49 +25,55 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set working folders
+      - name: Open the snapshots branch
+        # the DAG writes straight into this checkout, so past snapshots and frozen forecasts are on hand
         run: |
           echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow" >> "$GITHUB_ENV"
-          echo "FPL_SNAPSHOT_DIR=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+          echo "FPL_STORE=$RUNNER_TEMP/store" >> "$GITHUB_ENV"
+          echo "FPL_DUCKDB_PATH=$RUNNER_TEMP/fpl.duckdb" >> "$GITHUB_ENV"
+          echo "FPL_PYTHON=$RUNNER_TEMP/analytics/bin/python" >> "$GITHUB_ENV"
+          echo "FPL_DBT=$RUNNER_TEMP/analytics/bin/dbt" >> "$GITHUB_ENV"
+          if git ls-remote --exit-code --heads origin snapshots >/dev/null; then
+            git fetch --depth 1 origin +snapshots:snapshots
+            git worktree add "$RUNNER_TEMP/store" snapshots
+          else
+            git worktree add --orphan -b snapshots "$RUNNER_TEMP/store"
+          fi
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-ingest.txt
+          cache-dependency-path: requirements*.txt
 
-      - name: Install Airflow and the pipeline
+      - name: Install Airflow, and the analytics tools in their own environment
         run: |
           pip install "apache-airflow==${AIRFLOW_VERSION}" -r requirements-ingest.txt \
             --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-3.12.txt"
+          python -m venv "$RUNNER_TEMP/analytics"
+          "$RUNNER_TEMP/analytics/bin/pip" install -r requirements.txt
 
       - name: Run the DAG
         run: |
           day="$(date -u +%F)"
           airflow db migrate
           airflow dags test fpl_daily "$day"
-          test -f "$FPL_SNAPSHOT_DIR/$day/manifest.json"
-          cp "$FPL_SNAPSHOT_DIR/$day/manifest.json" "$RUNNER_TEMP/manifest.json"
+          test -f "$FPL_STORE/data/$day/manifest.json"
 
-      - name: Commit it to the snapshots branch
+      - name: Commit to the snapshots branch
         run: |
+          cd "$FPL_STORE"
           git config user.name "TundeRockson"
           git config user.email "tunderockson@gmail.com"
-          if git ls-remote --exit-code --heads origin snapshots >/dev/null; then
-            git fetch --depth 1 origin +snapshots:snapshots
-            git worktree add "$RUNNER_TEMP/data" snapshots
-          else
-            git worktree add --orphan -b snapshots "$RUNNER_TEMP/data"
-          fi
-          cd "$RUNNER_TEMP/data"
-          mkdir -p data runs
-          cp -r "$RUNNER_TEMP/out/." data/
-          python - "$RUNNER_TEMP/manifest.json" <<'EOF' >> runs/log.jsonl
+          day="$(date -u +%F)"
+          mkdir -p runs
+          python - "data/$day/manifest.json" <<'EOF' >> runs/log.jsonl
           import json, sys
           m = json.load(open(sys.argv[1]))
           print(json.dumps({k: m[k] for k in ("snapshot_date", "fetched_at", "current_gameweek",
                                                "players", "players_with_news", "fixtures")}))
           EOF
           git add data runs
-          git commit -m "Snapshot $(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshot_date"])' "$RUNNER_TEMP/manifest.json")"
+          if [ -d forecasts ]; then git add forecasts; fi
+          git commit -m "Snapshot $day"
           git push origin snapshots

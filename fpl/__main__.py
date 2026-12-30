@@ -24,6 +24,11 @@ def main(argv=None):
     load.add_argument("--database", default="fpl.duckdb")
     load.add_argument("--snapshots", default="snapshots")
     load.add_argument("--history", default="data/history")
+    load.add_argument("--forecasts", default="forecasts")
+
+    frz = sub.add_parser("freeze", help="save the next gameweek's forecast if its deadline hasn't passed")
+    frz.add_argument("--database", default="fpl.duckdb")
+    frz.add_argument("--out", default="forecasts")
 
     args = parser.parse_args(argv)
     try:
@@ -34,9 +39,12 @@ def main(argv=None):
         elif args.command == "history":
             from fpl.history import download_history
             result = download_history(args.out)
+        elif args.command == "freeze":
+            from fpl.forecast import freeze
+            result = freeze(args.database, args.out)
         else:
             from fpl.load import load_duckdb
-            result = load_duckdb(args.database, args.snapshots, args.history)
+            result = load_duckdb(args.database, args.snapshots, args.history, args.forecasts)
     except SchemaDrift as err:
         print(f"schema drift: {err}", file=sys.stderr)
         return 2

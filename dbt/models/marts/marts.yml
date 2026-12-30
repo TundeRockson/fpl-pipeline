@@ -44,3 +44,42 @@ models:
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
       - name: expected_goal_involvements
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+
+  - name: forecast_candidates
+    description: >
+      Version 1 forecast for the next gameweek, as of the newest snapshot. Expected minutes are the average of the
+      last four finished gameweeks, scaled by availability and fixture count. Points per 90 come from the last six
+      gameweeks, blended with the position average over 270 minutes. Rebuilt every day; only frozen copies count.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, gameweek, player_code]
+    columns:
+      - name: forecast_points
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 30
+      - name: availability
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: forecast_scores
+    description: >
+      One row per frozen forecast and method once its gameweek has finished. Lower mean absolute error is better;
+      mean error above zero means the method guessed too high. Players who didn't feature score 0.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, gameweek, model_version, method]
+    columns:
+      - name: method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["forecast", "last 4 average", "FPL expected points"]

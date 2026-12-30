@@ -20,3 +20,8 @@ models:
 
 flags:
   duckdb_float_as_double: true
+
+vars:
+  forecast_model_version: v1
+  # minutes of a position's average a player's own rate is blended with
+  forecast_prior_minutes: 270
