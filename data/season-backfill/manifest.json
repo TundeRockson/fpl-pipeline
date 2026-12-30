@@ -1,0 +1,91 @@
+{
+  "snapshot_date": "2026-12-30",
+  "fetched_at": "2026-12-30T20:49:30+00:00",
+  "files": [
+    {
+      "file": "event-01-live.json.gz",
+      "bytes": 465350,
+      "sha256": "8ffc3d1acd59082368e988d6805e20d107cad09d189a0ad9e948af16c201cd82"
+    },
+    {
+      "file": "event-02-live.json.gz",
+      "bytes": 474862,
+      "sha256": "e0b518f3446aef0c73edd6f9dbd2a9addaed0002e32b2ecaf2be12bcb51784bb"
+    },
+    {
+      "file": "event-03-live.json.gz",
+      "bytes": 495747,
+      "sha256": "0e20fd801845df844c22692f0473c0a8d5344a05ecf1879378de149175f3c306"
+    },
+    {
+      "file": "event-04-live.json.gz",
+      "bytes": 501852,
+      "sha256": "75119728caf2dfdc18d4b1b1563bfe3e9bad23519e42c5a27fc1bdf27e4655f4"
+    },
+    {
+      "file": "event-05-live.json.gz",
+      "bytes": 506280,
+      "sha256": "27174a445a6b22b9bf0b220b3aae281ef07327dc46e40c261cfe474d7dba2791"
+    },
+    {
+      "file": "event-06-live.json.gz",
+      "bytes": 506593,
+      "sha256": "99fd3e2235522a92cb6b0731498e5ba498e2579305638deb2ae0fe89e7e30908"
+    },
+    {
+      "file": "event-07-live.json.gz",
+      "bytes": 506212,
+      "sha256": "08e012b891d4bd1afde6f9b9de20e4798ce81d475a54c9e05b4f4dfe3c663a57"
+    },
+    {
+      "file": "event-08-live.json.gz",
+      "bytes": 507611,
+      "sha256": "b76a6dacb53c24fe75c289b211451acc61b7b3140fb635f93a63672cec58f0ef"
+    },
+    {
+      "file": "event-09-live.json.gz",
+      "bytes": 507576,
+      "sha256": "97cdbbf7519426847c583b7f632ea12f0199fa0c22b66b7d4b01126c32009259"
+    },
+    {
+      "file": "event-10-live.json.gz",
+      "bytes": 509834,
+      "sha256": "673e6568628d515bcccf5fbc1d1f7472b1af1e433967f2f1b91fc66e7b70645f"
+    },
+    {
+      "file": "event-11-live.json.gz",
+      "bytes": 513677,
+      "sha256": "0156003db027006c721f3bb991dee2b1acf3708e62ee69ab9baf478eaed7bd4f"
+    },
+    {
+      "file": "event-12-live.json.gz",
+      "bytes": 514558,
+      "sha256": "5c391f3e154afc5d17cd501147786323198d6334aa98145f1681701bf1a84591"
+    },
+    {
+      "file": "event-13-live.json.gz",
+      "bytes": 512365,
+      "sha256": "00682f458fb5103b264e60c4d99e837ae7767c0ccf03935c9771d888b03c1516"
+    },
+    {
+      "file": "event-14-live.json.gz",
+      "bytes": 514349,
+      "sha256": "90af0e8463c675ff3c29618454c37c6fa8017c6ce3e43fd1dc40ebdf4bebbd74"
+    },
+    {
+      "file": "event-15-live.json.gz",
+      "bytes": 520206,
+      "sha256": "0b64a3666385714774e4636f21da398c3d0059207f16902409f2d44a8d31ccc3"
+    },
+    {
+      "file": "event-16-live.json.gz",
+      "bytes": 521776,
+      "sha256": "2f56746000efeecdfa1ec0affa56cb69812176391029e4e7f45c1f8ff1434aa5"
+    },
+    {
+      "file": "event-17-live.json.gz",
+      "bytes": 523608,
+      "sha256": "e76d3de982362157376330274ce4cd0f86ceb83ead7c5ab48b31d9d58aeb4da0"
+    }
+  ]
+}
