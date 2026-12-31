@@ -5,6 +5,9 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-31 | BigQuery gets a full reload of the raw tables each day rather than appends | The raw layer is a few MB and batch loads are free; a reload can't drift from the snapshots branch |
+| 2026-12-31 | The daily run fails if any mart's row count differs between DuckDB and BigQuery | The same models run on two engines; a silent difference in SQL behaviour would otherwise go unnoticed |
+| 2026-12-31 | The snapshot is committed even when a later task fails | A failed BigQuery step shouldn't lose a day of prices and news that can't be fetched again |
 | 2026-12-30 | GitHub Actions reaches Claude through Workload Identity Federation, not an API key | Nothing long-lived to leak or rotate, and the rule only trusts runs from this repo's main branch |
 | 2026-12-30 | The first labels cover reason only; the evaluation scores only the columns the labels file has | Reason is the judgment call; the other fields are copied from the text and can be labeled later |
 | 2026-12-30 | News is parsed by rules first; Claude only sees lines no rule matches | Four rules read 133 of 136 lines; paying a model to do a regex's job would be waste, and the head-to-head is the more honest result |

@@ -36,7 +36,7 @@ set of requests a day and pauses between them.
    is never written again, and the branch's commit history shows when each version was saved. Once the
    gameweek is played, `forecast_scores` measures it.
 
-The DAG runs these as six tasks: snapshot, load, parse news, build, freeze, status. The last writes
+The DAG runs these as seven tasks: snapshot, load, parse news, build, freeze, status, publish to BigQuery. The last writes
 `status/status.json` for the public status page; only a run that gets that far writes it, so a stale file means a
 failed or missed run. Everything after the snapshot runs in a separate
 Python environment so dbt's dependencies never have to agree with Airflow's.
@@ -127,8 +127,15 @@ docker compose up -d
 
 ## Versions
 
-Airflow 3.4.1, Python 3.12, dbt-duckdb 1.9 or later within 1.x, dbt_utils 1.3.0. The BigQuery target is
-configured in `dbt/profiles.yml` but not yet in use as of 30 December 2026.
+Airflow 3.4.1, Python 3.12, dbt-core 1.9 to 1.12 with dbt-duckdb and dbt-bigquery, dbt_utils 1.3.0.
+
+## Two warehouses
+
+DuckDB is the development warehouse and the one CI builds. Since 31 December 2026 the daily run also copies
+the raw tables to BigQuery (project `fpl-pipeline-519400`, US) in free batch load jobs, builds the same dbt
+project there, and fails if any mart's row count differs between the two. GitHub Actions signs in to Google
+Cloud with Workload Identity Federation, so no service account key exists; `scripts/setup_gcp.sh` is the
+one-time setup. Every query is capped at 1 GB scanned, and a $1 budget alert watches the project.
 
 ---
 
