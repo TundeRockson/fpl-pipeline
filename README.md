@@ -1,16 +1,33 @@
 # fpl-pipeline
 
-A daily data pipeline for Fantasy Premier League. It snapshots the public FPL API every morning, keeps ten
-past seasons alongside the snapshots, models all of it in dbt, and saves a points forecast for each gameweek
-before its deadline, so every forecast can be checked against what happened. The same Airflow DAG runs on a laptop for
-development and once a day in GitHub Actions.
+[![daily snapshot](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/snapshot.yml/badge.svg)](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/snapshot.yml)
+[![ci](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/ci.yml)
 
-Daily snapshots began on 30 December 2026, during gameweek 18 of the 2026-27 season. Points history goes back to
-2016-17. Prices, ownership and injury news only exist from 30 December 2026 onward, because the API only ever
-shows their current value and they can't be recovered later.
+A Fantasy Premier League pipeline that runs every morning and can't afford to miss a day. The FPL API only shows
+the present: points can be fetched again forever, but a player's price, ownership and injury news are gone the moment
+they change. So the pipeline snapshots the API daily, keeps ten past seasons beside it, models everything in dbt on
+DuckDB and BigQuery, reads the injury news, and freezes a points forecast before every deadline so it can be scored
+honestly afterward.
 
-The FPL API is public but unofficial and undocumented. This is a personal, non-commercial project. It makes one
-set of requests a day and pauses between them.
+**[Live status](https://tunderockson.com/fpl/status/) · [Write-up](https://tunderockson.com/fpl/) ·
+[dbt docs](https://tunderockson.com/fpl/docs/) · [Open dataset](https://github.com/TundeRockson/fpl-pipeline/releases)**
+
+![The daily run: three inputs, seven Airflow tasks, four outputs](docs/pipeline.svg)
+
+## Worth a look
+
+| | |
+| --- | --- |
+| **Never loses a day** | The snapshot is the first task, and it's committed even if a later task fails. A schema check stops the run before saving anything FPL has quietly renamed. |
+| **Rules before a model** | Four pattern rules read 133 of 136 injury news lines; Claude Haiku 5.5 reads only what's left. Scored on hand labels: rules 134/136, Claude 136/136, about 2 cents for all of them. |
+| **A forecast on the record** | Frozen before each deadline, never touched after, and scored against FPL's own expected points. The commit history proves when each was saved. |
+| **One project, two warehouses** | The same dbt models build in DuckDB and BigQuery, and the run fails if any mart's row count differs between them. |
+| **No stored keys** | GitHub Actions reaches Claude and Google Cloud with short-lived identity tokens, trusted only from this repo's `main` branch. |
+| **Still makes sense in five years** | The season is worked out from the data, players are keyed on the id that survives seasons, history is pinned to one commit and archived, and every choice is dated in [DECISIONS.md](DECISIONS.md). |
+
+Daily snapshots began on 30 December 2026, in gameweek 18 of 2026-27; points history goes back to 2016-17. The FPL
+API is public but unofficial and undocumented. This is a personal, non-commercial project that makes one set of
+requests a day and pauses between them.
 
 ## How the data moves
 
@@ -73,6 +90,26 @@ It is scored against two baselines frozen at the same moment: the player's avera
 gameweeks, and FPL's own expected points (`ep_next`). Scores are mean absolute error over every player, and
 again over only the players who played, since the many who don't play flatter every method.
 
+## Two warehouses
+
+DuckDB is the development warehouse and the one CI builds. Since 31 December 2026 the daily run also copies
+the raw tables to BigQuery (project `fpl-pipeline-519400`, US) in free batch load jobs, builds the same dbt
+project there, and fails if any mart's row count differs between the two. GitHub Actions signs in to Google
+Cloud with Workload Identity Federation, so no service account key exists; `scripts/setup_gcp.sh` is the
+one-time setup. Every query is capped at 1 GB scanned, and a $1 budget alert watches the project.
+
+## Open dataset
+
+Every Monday a workflow publishes a GitHub release named `data-<date>` with two Parquet files and a data
+dictionary written from the dbt model docs:
+
+| File | Grain |
+| --- | --- |
+| `player_daily.parquet` | One row per player per day since 30 December 2026: price, ownership, status, injury news and its parsed fields |
+| `player_gameweeks.parquet` | One row per player per gameweek, every season since 2016-17 |
+
+`release.json` beside them gives row counts and a checksum for each file.
+
 ## Repository layout
 
 | Path | What's in it |
@@ -82,6 +119,8 @@ again over only the players who played, since the many who don't play flatter ev
 | `dbt/` | The dbt project: `staging`, `intermediate`, `marts`, macros and tests |
 | `tests/` | Python tests, with small saved samples of each API response |
 | `.github/workflows/` | `snapshot.yml` for the daily run, `ci.yml` for tests and a full dbt build on every push |
+| `docs/pipeline.svg` | The diagram above |
+| `scripts/setup_gcp.sh` | One-time Google Cloud setup: service account, keyless sign-in for GitHub |
 | `DECISIONS.md` | A dated log of every design choice and data fix |
 
 ## Models so far
@@ -129,26 +168,6 @@ docker compose up -d
 ## Versions
 
 Airflow 3.4.1, Python 3.12, dbt-core 1.9 to 1.12 with dbt-duckdb and dbt-bigquery, dbt_utils 1.3.0.
-
-## Open dataset
-
-Every Monday a workflow publishes a GitHub release named `data-<date>` with two Parquet files and a data
-dictionary written from the dbt model docs:
-
-| File | Grain |
-| --- | --- |
-| `player_daily.parquet` | One row per player per day since 30 December 2026: price, ownership, status, injury news and its parsed fields |
-| `player_gameweeks.parquet` | One row per player per gameweek, every season since 2016-17 |
-
-`release.json` beside them gives row counts and a checksum for each file.
-
-## Two warehouses
-
-DuckDB is the development warehouse and the one CI builds. Since 31 December 2026 the daily run also copies
-the raw tables to BigQuery (project `fpl-pipeline-519400`, US) in free batch load jobs, builds the same dbt
-project there, and fails if any mart's row count differs between the two. GitHub Actions signs in to Google
-Cloud with Workload Identity Federation, so no service account key exists; `scripts/setup_gcp.sh` is the
-one-time setup. Every query is capped at 1 GB scanned, and a $1 budget alert watches the project.
 
 ---
 
