@@ -1,4 +1,4 @@
--- one row per player per snapshot day: the prices, ownership and news that only daily snapshots keep
+-- one row per player per snapshot day: the daily prices, ownership and news that only daily snapshots keep
 -- partitioning is set here because dbt-duckdb reads partition_by as a file layout, so DuckDB must not get it
 {{ config(partition_by={'field': 'snapshot_date', 'data_type': 'date', 'granularity': 'month'}
                        if target.type == 'bigquery' else none) }}

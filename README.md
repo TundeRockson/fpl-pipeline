@@ -3,9 +3,9 @@
 [![daily snapshot](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/snapshot.yml/badge.svg)](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/snapshot.yml)
 [![ci](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/TundeRockson/fpl-pipeline/actions/workflows/ci.yml)
 
-A Fantasy Premier League pipeline that runs every morning and can't afford to miss a day. The FPL API only shows
-the present: points can be fetched again forever, but a player's price, ownership and injury news are gone the moment
-they change. So the pipeline snapshots the API daily, keeps ten past seasons beside it, models everything in dbt on
+A Fantasy Premier League pipeline that runs every morning and can't afford to miss a day. The FPL API mostly
+shows the present: points can be fetched again forever, but it keeps only one price and one ownership figure per
+gameweek, and no record of old injury news. The day by day changes are gone unless someone saves them. So the pipeline snapshots the API daily, keeps ten past seasons beside it, models everything in dbt on
 DuckDB and BigQuery, reads the injury news, and freezes a points forecast before every deadline so it can be scored
 honestly afterward.
 
@@ -27,7 +27,7 @@ honestly afterward.
 
 Daily snapshots began on 30 December 2026, in gameweek 18 of 2026-27; points history goes back to 2016-17. The FPL
 API is public but unofficial and undocumented. This is a personal, non-commercial project that makes one set of
-requests a day and pauses between them.
+requests a day, two if the first run failed, and pauses between them.
 
 ## How the data moves
 
@@ -53,9 +53,10 @@ requests a day and pauses between them.
    is never written again, and the branch's commit history shows when each version was saved. Once the
    gameweek is played, `forecast_scores` measures it.
 
-The DAG runs these as seven tasks: snapshot, load, parse news, build, freeze, status, publish to BigQuery. The last writes
-`status/status.json` for the public status page; only a run that gets that far writes it, so a stale file means a
-failed or missed run. Everything after the snapshot runs in a separate
+The DAG runs these as seven tasks: snapshot, load, parse news, build, freeze, status, publish to BigQuery. The status task
+writes `status/status.json` for the public status page; only a run that gets that far writes it, so a stale file means a
+failed or missed run. The BigQuery task then adds its own result, so a failure there shows on the page too. GitHub can
+delay or drop a scheduled run, so a second one is set for 18:47 UTC; it stops at once if the day is already complete. Everything after the snapshot runs in a separate
 Python environment so dbt's dependencies never have to agree with Airflow's. GitHub Actions runs the DAG inside the
 image built from this repo's `Dockerfile`, the same one `docker compose` uses locally, and CI checks on every pull
 request that the image builds and the DAG loads in it.

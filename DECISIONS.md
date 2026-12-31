@@ -5,6 +5,9 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-31 | A second daily run is scheduled for 18:47 UTC and stops if every step already finished that day | GitHub's scheduled runs can be late or dropped; the first one started eight hours late. If the morning run failed partway, the second takes a fresh snapshot that replaces the morning's, and git keeps both |
+| 2026-12-31 | The BigQuery task writes its own result into the status file | The status file is written before BigQuery runs, so a failure there left the public page looking healthy |
+| 2026-12-31 | Corrected: FPL does keep one price and one ownership figure per gameweek (its `element-summary` endpoint) | Earlier notes here said past prices and ownership can't be fetched at all; what is lost is the daily movement and the injury news |
 | 2026-12-31 | A function unlinks billing from the project when the monthly budget ($1) is passed | Google's own spend caps don't cover BigQuery; this turns a warning into a stop, and the snapshots on GitHub mean nothing is lost if it trips |
 | 2026-12-31 | The project's BigQuery quota is 31,457 MiB (about 30.7 GiB) of queries a day | 31 days of that stays under the free 1 TiB a month, so a runaway query is refused instead of billed; a normal day uses about 1 GiB |
 | 2026-12-31 | The daily job runs the DAG in the image built from the repo's Dockerfile, with layers cached between runs | Local and scheduled runs use one environment, so a dependency can't work on the laptop and break at 06:17 |

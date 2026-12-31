@@ -59,10 +59,10 @@ models:
         description: "Assists, as FPL counts them."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: expected_goals
-        description: "Expected goals (xG); empty before 2022-23, when FPL started publishing it."
+        description: "Expected goals (xG). FPL began publishing it in gameweek 16 of 2022-23: earlier seasons are empty, and gameweeks 1 to 15 of 2022-23 read 0, meaning missing."
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
       - name: expected_assists
-        description: "Expected assists (xA); empty before 2022-23."
+        description: "Expected assists (xA). Same start as expected_goals: empty before 2022-23, and 0 meaning missing in its gameweeks 1 to 15."
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
       - name: expected_goal_involvements
         description: "Expected goals plus expected assists."
@@ -109,8 +109,9 @@ models:
 
   - name: player_daily
     description: >
-      One row per player per daily snapshot, from 30 December 2026. Prices, ownership and injury news exist only
-      here: the API shows their current value alone, so nothing before the first snapshot can be recovered.
+      One row per player per daily snapshot, from 30 December 2026. Daily prices, daily ownership and injury
+      news exist only here: FPL keeps one price and one ownership figure per gameweek and no old news, so the days
+      before the first snapshot can't be recovered.
       Incremental: a daily run rebuilds only the current month (and the one before in a month's first three
       days). In BigQuery the table is partitioned by month on snapshot_date and clustered by player.
     config:
