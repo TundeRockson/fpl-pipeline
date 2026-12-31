@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-31T06:07:34+00:00",
+  "generated_at": "2026-12-31T14:29:55+00:00",
   "last_snapshot": {
     "snapshot_date": "2026-12-31",
-    "fetched_at": "2026-12-31T06:07:19+00:00",
+    "fetched_at": "2026-12-31T14:29:45+00:00",
     "current_gameweek": 18,
     "players": 695,
     "players_with_news": 211,
@@ -24,7 +24,7 @@
     },
     {
       "snapshot_date": "2026-12-31",
-      "fetched_at": "2026-12-31T06:07:19+00:00",
+      "fetched_at": "2026-12-31T14:29:45+00:00",
       "current_gameweek": 18,
       "players": 695,
       "players_with_news": 211,
@@ -36,38 +36,38 @@
       "season": "2026-27",
       "gameweek": 19,
       "deadline_at": "2027-01-01T18:30:00+00:00",
-      "frozen_at": "2026-12-31T06:07:33+00:00",
+      "frozen_at": "2026-12-31T14:29:54+00:00",
       "model_version": "v1",
       "players": 695,
       "top": [
         {
-          "name": "Haaland",
-          "points": 7.81
+          "name": "Barnes",
+          "points": 7.33
         },
         {
-          "name": "Barnes",
-          "points": 6.67
+          "name": "Haaland",
+          "points": 7.07
         },
         {
           "name": "B.Fernandes",
-          "points": 6.45
+          "points": 6.91
         },
         {
-          "name": "Maddison",
-          "points": 6.23
+          "name": "Rashford",
+          "points": 6.19
         },
         {
-          "name": "Calvert-Lewin",
-          "points": 6.02
+          "name": "Thiago",
+          "points": 6.12
         }
       ]
     }
   ],
   "forecast_scores": [],
   "news": {
-    "lines": 200,
+    "lines": 201,
     "by_parser": {
-      "rules": 197,
+      "rules": 198,
       "model": 3
     },
     "waiting_for_review": []
