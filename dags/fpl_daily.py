@@ -77,15 +77,24 @@ def fpl_daily():
         return write_status(database, store)
 
     @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False, retries=0)
-    def publish_bigquery(database, project, dbt, project_dir):
+    def publish_bigquery(database, project, dbt, project_dir, store):
+        from fpl.status import mark_bigquery
+
         if not project:
+            mark_bigquery(store, "skipped")
             return {"skipped": "BQ_PROJECT is not set"}
         from fpl.bigquery import publish
 
-        return publish(database, project, dbt, project_dir)
+        try:
+            result = publish(database, project, dbt, project_dir)
+        except BaseException:
+            mark_bigquery(store, "failed")
+            raise
+        mark_bigquery(store, "ok")
+        return result
 
     (take_snapshot() >> load(DATABASE, STORE) >> parse_news(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE)\
-     >> status(DATABASE, STORE) >> publish_bigquery(DATABASE, BQ_PROJECT, DBT, f"{PROJECT}/dbt"))
+     >> status(DATABASE, STORE) >> publish_bigquery(DATABASE, BQ_PROJECT, DBT, f"{PROJECT}/dbt", STORE))
 
 
 fpl_daily()

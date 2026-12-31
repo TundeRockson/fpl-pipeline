@@ -1,7 +1,7 @@
 """Write status/status.json: what the last run did, for the public status page.
 
 Only a run that gets this far writes the file, so a stale `generated_at` is the alarm for a run
-that failed or never started.
+that failed or never started. BigQuery comes after it, so that task fills in its own result.
 """
 
 import csv
@@ -83,6 +83,7 @@ def write_status(database, store):
         "forecasts": _forecasts(store / "forecasts"),
         "forecast_scores": scores,
         "news": _news(store / "news" / "parsed.csv"),
+        "bigquery": {"state": "not finished"},
     }
     if status["last_snapshot"]:
         status["last_snapshot"].pop("files", None)
@@ -94,3 +95,23 @@ def write_status(database, store):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(status, indent=2, default=str) + "\n")
     return {"path": str(out), "runs": len(status["runs"]), "forecasts": len(status["forecasts"])}
+
+
+def mark_bigquery(store, state):
+    """Record how the BigQuery task ended: ok, failed or skipped."""
+    path = Path(store) / "status" / "status.json"
+    status = json.loads(path.read_text())
+    status["bigquery"] = {"state": state,
+                          "finished_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat()}
+    path.write_text(json.dumps(status, indent=2) + "\n")
+
+
+def needs_run(store, today):
+    """True unless a run already finished every step today; the afternoon run asks this first."""
+    path = Path(store) / "status" / "status.json"
+    if not path.is_file():
+        return True
+    status = json.loads(path.read_text())
+    done_today = (status["generated_at"][:10] == today
+                  and (status["last_snapshot"] or {}).get("snapshot_date") == today)
+    return not (done_today and status.get("bigquery", {}).get("state") in ("ok", "skipped"))

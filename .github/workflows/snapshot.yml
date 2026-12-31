@@ -4,6 +4,8 @@ on:
   schedule:
     # 06:17 UTC, after FPL's overnight price changes
     - cron: "17 6 * * *"
+    # a second chance at 18:47 UTC, since GitHub can delay or drop a scheduled run; it stops if today is done
+    - cron: "47 18 * * *"
   workflow_dispatch:
     inputs:
       full_refresh:
@@ -21,7 +23,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: See if today still needs a run
+        id: check
+        # only the afternoon run can be skipped, and any doubt means it runs
+        run: |
+          needed=true
+          if [ "${{ github.event.schedule }}" = "47 18 * * *" ]; then
+            git fetch --depth 1 origin snapshots && git worktree add "$RUNNER_TEMP/store" FETCH_HEAD || true
+            needed="$(python3 -c 'import sys; from fpl.status import needs_run; print(str(needs_run(*sys.argv[1:])).lower())' \
+              "$RUNNER_TEMP/store" "$(date -u +%F)" || echo true)"
+          fi
+          echo "needed=$needed" | tee -a "$GITHUB_OUTPUT"
+
   snapshot:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
