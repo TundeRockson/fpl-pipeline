@@ -51,10 +51,10 @@ too). CI scores the rules on every push and never calls the model, so it costs n
 GitHub Actions signs in to the Claude API with Workload Identity Federation: each run asks GitHub for a
 short-lived identity token, and Anthropic trades it for an access token that lasts ten minutes. No API key is
 stored anywhere. A federation rule in the Claude Console only accepts tokens from this repo's `main` branch.
-The four ids it needs are repo variables, not secrets, since none of them grants access on its own:
-`ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` and
-`ANTHROPIC_WORKSPACE_ID`. Until they're set, the pipeline runs on the rules alone. To score Claude, run the
-"score the news parsers" workflow by hand.
+The four ids it needs (organization, service account, federation rule, workspace) sit in the workflow files in
+plain sight: none of them grants access without a GitHub token from this repo. If Claude can't be reached, the
+pipeline carries on with the rules and sends the odd line to review. To score Claude, run the "score the news
+parsers" workflow by hand.
 
 ## The forecast
 

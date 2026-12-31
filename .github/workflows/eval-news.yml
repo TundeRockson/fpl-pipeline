@@ -13,10 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      # ids, not secrets: Anthropic only accepts a GitHub token from this repo's main branch
+      ANTHROPIC_FEDERATION_RULE_ID: fdrl_01FsQN6XVh8Fk4gv4F1B79a1
+      ANTHROPIC_ORGANIZATION_ID: 421a2c97-3e13-8170-8000-0662d795b617
+      ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01Hap2T3zf5USzhoRrYcYfJ6
+      ANTHROPIC_WORKSPACE_ID: wrkspc_01M1zSjsexaKQihvYpgVbGcL
     steps:
       - uses: actions/checkout@v5
 
