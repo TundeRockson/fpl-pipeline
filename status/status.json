@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-31T01:00:15+00:00",
+  "generated_at": "2026-12-31T02:26:21+00:00",
   "last_snapshot": {
     "snapshot_date": "2026-12-31",
-    "fetched_at": "2026-12-31T01:00:02+00:00",
+    "fetched_at": "2026-12-31T02:26:06+00:00",
     "current_gameweek": 18,
     "players": 695,
     "players_with_news": 211,
@@ -24,7 +24,7 @@
     },
     {
       "snapshot_date": "2026-12-31",
-      "fetched_at": "2026-12-31T01:00:02+00:00",
+      "fetched_at": "2026-12-31T02:26:06+00:00",
       "current_gameweek": 18,
       "players": 695,
       "players_with_news": 211,
@@ -36,7 +36,7 @@
       "season": "2026-27",
       "gameweek": 19,
       "deadline_at": "2027-01-01T18:30:00+00:00",
-      "frozen_at": "2026-12-31T01:00:14+00:00",
+      "frozen_at": "2026-12-31T02:26:21+00:00",
       "model_version": "v1",
       "players": 695,
       "top": [
