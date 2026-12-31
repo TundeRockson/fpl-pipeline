@@ -55,6 +55,14 @@ jobs:
           python -m venv "$RUNNER_TEMP/analytics"
           "$RUNNER_TEMP/analytics/bin/pip" install -r requirements.txt
 
+      - name: Sign in to Google Cloud
+        # keyless: GitHub's identity token is traded for short-lived credentials; only main can do this
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: fpl-pipeline-519400
+          workload_identity_provider: projects/45702398986/locations/global/workloadIdentityPools/github/providers/fpl-pipeline
+          service_account: fpl-pipeline@fpl-pipeline-519400.iam.gserviceaccount.com
+
       - name: Get an identity token for Claude
         run: |
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
@@ -69,6 +77,7 @@ jobs:
           ANTHROPIC_ORGANIZATION_ID: 421a2c97-3e13-8170-8000-0662d795b617
           ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01Hap2T3zf5USzhoRrYcYfJ6
           ANTHROPIC_WORKSPACE_ID: wrkspc_01M1zSjsexaKQihvYpgVbGcL
+          BQ_PROJECT: fpl-pipeline-519400
         run: |
           day="$(date -u +%F)"
           airflow db migrate
@@ -76,7 +85,14 @@ jobs:
           test -f "$FPL_STORE/data/$day/manifest.json"
 
       - name: Commit to the snapshots branch
+        # still runs if a later task failed, so a snapshot that was taken is never lost
+        if: ${{ !cancelled() }}
         run: |
+          day="$(date -u +%F)"
+          if [ ! -f "$FPL_STORE/data/$day/manifest.json" ]; then
+            echo "no snapshot for $day, nothing to commit"
+            exit 1
+          fi
           cd "$FPL_STORE"
           git config user.name "TundeRockson"
           git config user.email "tunderockson@gmail.com"

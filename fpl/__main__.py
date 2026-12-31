@@ -36,6 +36,10 @@ def main(argv=None):
     ev.add_argument("--model", action="store_true", help="also score the model (needs ANTHROPIC_API_KEY)")
     ev.add_argument("--min-accuracy", type=float, help="exit 1 if any rules field scores below this")
 
+    bq = sub.add_parser("publish-bigquery", help="copy raw tables to BigQuery and run dbt build there")
+    bq.add_argument("--database", default="fpl.duckdb")
+    bq.add_argument("--project", required=True)
+
     frz = sub.add_parser("freeze", help="save the next gameweek's forecast if its deadline hasn't passed")
     frz.add_argument("--database", default="fpl.duckdb")
     frz.add_argument("--out", default="forecasts")
@@ -59,6 +63,9 @@ def main(argv=None):
                 print(json.dumps(result, indent=2, default=str))
                 print(f"rules accuracy fell below {args.min_accuracy}", file=sys.stderr)
                 return 1
+        elif args.command == "publish-bigquery":
+            from fpl.bigquery import publish
+            result = publish(args.database, args.project)
         elif args.command == "freeze":
             from fpl.forecast import freeze
             result = freeze(args.database, args.out)

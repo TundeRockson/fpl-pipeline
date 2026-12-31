@@ -1,6 +1,6 @@
 """Daily FPL pipeline. The same DAG runs on the laptop and, once a day, in GitHub Actions.
 
-Snapshot, load, parse news, build, freeze, status. Loading, dbt and the freeze run in a separate Python
+Snapshot, load, parse news, build, freeze, status, then BigQuery when BQ_PROJECT is set. Loading, dbt and the freeze run in a separate Python
 environment (FPL_PYTHON) so dbt's dependencies never have to agree with Airflow's.
 """
 
@@ -14,6 +14,7 @@ DATABASE = os.path.abspath(os.environ.get("FPL_DUCKDB_PATH", "fpl.duckdb"))
 PROJECT = os.environ.get("FPL_PROJECT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ANALYTICS_PYTHON = os.environ.get("FPL_PYTHON", "python3")
 DBT = os.environ.get("FPL_DBT", "dbt")
+BQ_PROJECT = os.environ.get("BQ_PROJECT", "")
 
 
 @dag(
@@ -75,8 +76,16 @@ def fpl_daily():
 
         return write_status(database, store)
 
+    @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False, retries=0)
+    def publish_bigquery(database, project, dbt, project_dir):
+        if not project:
+            return {"skipped": "BQ_PROJECT is not set"}
+        from fpl.bigquery import publish
+
+        return publish(database, project, dbt, project_dir)
+
     (take_snapshot() >> load(DATABASE, STORE) >> parse_news(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE)\
-     >> status(DATABASE, STORE))
+     >> status(DATABASE, STORE) >> publish_bigquery(DATABASE, BQ_PROJECT, DBT, f"{PROJECT}/dbt"))
 
 
 fpl_daily()
