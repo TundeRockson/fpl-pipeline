@@ -79,7 +79,8 @@ jobs:
           ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01Hap2T3zf5USzhoRrYcYfJ6
           ANTHROPIC_WORKSPACE_ID: wrkspc_01M1zSjsexaKQihvYpgVbGcL
           BQ_PROJECT: fpl-pipeline-519400
-          FPL_DBT_FULL_REFRESH: ${{ inputs.full_refresh && 'true' || 'false' }}
+          # rebuild in full while the project is in the BigQuery sandbox, which allows no merges or inserts
+          FPL_DBT_FULL_REFRESH: "true"
           DO_NOT_TRACK: "1"
         # the workspace and temp folders are mounted at the same paths, so every path in the env still works
         run: |

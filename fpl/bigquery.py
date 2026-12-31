@@ -86,13 +86,45 @@ def load_raw(database, project):
     return counts
 
 
+def clear_expirations(project):
+    """Remove the 60-day expiry the BigQuery sandbox puts on datasets, tables and partitions. The sandbox
+    refuses this, so it only takes effect once billing is linked; until then it reports what is still set."""
+    from google.api_core.exceptions import GoogleAPIError
+    from google.cloud import bigquery
+
+    client = bigquery.Client(project=project, location=LOCATION)
+    still_set = []
+    for item in client.list_datasets():
+        dataset = client.get_dataset(item.reference)
+        try:
+            if dataset.default_table_expiration_ms or dataset.default_partition_expiration_ms:
+                dataset.default_table_expiration_ms = None
+                dataset.default_partition_expiration_ms = None
+                client.update_dataset(dataset, ["default_table_expiration_ms", "default_partition_expiration_ms"])
+            for listed in client.list_tables(dataset):
+                table = client.get_table(listed.reference)
+                fields = []
+                if table.expires:
+                    table.expires = None
+                    fields.append("expires")
+                if table.time_partitioning and table.time_partitioning.expiration_ms:
+                    table.time_partitioning.expiration_ms = None
+                    fields.append("time_partitioning")
+                if fields:
+                    client.update_table(table, fields)
+        except GoogleAPIError:
+            still_set.append(dataset.dataset_id)
+    return still_set
+
+
 def publish(database, project, dbt="dbt", project_dir="dbt"):
+    expiring = clear_expirations(project)
     loaded = load_raw(database, project)
     env = {**os.environ, "DBT_TARGET": "prod", "BQ_PROJECT": project, "DBT_PROFILES_DIR": "."}
     build = ["build", "--full-refresh"] if os.environ.get("FPL_DBT_FULL_REFRESH") == "true" else ["build"]
     for args in (["deps", "--quiet"], build):
         subprocess.run([dbt, *args], cwd=project_dir, env=env, check=True)
-    return {"loaded": loaded, "marts": compare_marts(database, project)}
+    return {"loaded": loaded, "marts": compare_marts(database, project), "datasets_still_expiring": expiring}
 
 
 def compare_marts(database, project):
