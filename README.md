@@ -98,7 +98,7 @@ DuckDB is the development warehouse and the one CI builds. Since 31 December 202
 the raw tables to BigQuery (project `fpl-pipeline-519400`, US) in free batch load jobs, builds the same dbt
 project there, and fails if any mart's row count differs between the two. GitHub Actions signs in to Google
 Cloud with Workload Identity Federation, so no service account key exists; `scripts/setup_gcp.sh` is the
-one-time setup. Every query is capped at 1 GB scanned, the project as a whole at about 30 GiB of queries a day (so a month can never pass BigQuery's free 1 TiB), and a $1 budget alert watches the project.
+one-time setup. Every query is capped at 1 GB scanned, the project as a whole at about 30 GiB of queries a day (so a month can never pass BigQuery's free 1 TiB), and a $1 budget watches the project. Passing it does more than send an email: a small Cloud Run function (`billing_shutoff/`, set up by `scripts/setup_billing_shutoff.sh`) unlinks billing from the project, which stops every paid service until billing is linked again.
 
 The daily BigQuery work is kept small on purpose. The raw snapshot tables are partitioned by month on
 `snapshot_date`, and a run replaces only the current month's partition. `player_daily` is incremental, partitioned
