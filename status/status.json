@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-31T00:53:13+00:00",
+  "last_snapshot": {
+    "snapshot_date": "2026-12-31",
+    "fetched_at": "2026-12-31T00:52:57+00:00",
+    "current_gameweek": 18,
+    "players": 695,
+    "players_with_news": 211,
+    "fixtures": 380
+  },
+  "next_gameweek": {
+    "season": "2026-27",
+    "gameweek": 19,
+    "deadline_at": "2027-01-01T18:30:00+00:00"
+  },
+  "runs": [
+    {
+      "snapshot_date": "2026-12-30",
+      "fetched_at": "2026-12-30T21:39:43+00:00",
+      "current_gameweek": 18,
+      "players": 692,
+      "players_with_news": 209,
+      "fixtures": 380
+    },
+    {
+      "snapshot_date": "2026-12-31",
+      "fetched_at": "2026-12-31T00:52:57+00:00",
+      "current_gameweek": 18,
+      "players": 695,
+      "players_with_news": 211,
+      "fixtures": 380
+    }
+  ],
+  "forecasts": [
+    {
+      "season": "2026-27",
+      "gameweek": 19,
+      "deadline_at": "2027-01-01T18:30:00+00:00",
+      "frozen_at": "2026-12-31T00:53:13+00:00",
+      "model_version": "v1",
+      "players": 695,
+      "top": [
+        {
+          "name": "Haaland",
+          "points": 7.81
+        },
+        {
+          "name": "Barnes",
+          "points": 6.67
+        },
+        {
+          "name": "B.Fernandes",
+          "points": 6.45
+        },
+        {
+          "name": "Maddison",
+          "points": 6.23
+        },
+        {
+          "name": "Calvert-Lewin",
+          "points": 6.02
+        }
+      ]
+    }
+  ],
+  "forecast_scores": [],
+  "news": {
+    "lines": 200,
+    "by_parser": {
+      "rules": 197,
+      "model": 3
+    },
+    "waiting_for_review": []
+  }
+}

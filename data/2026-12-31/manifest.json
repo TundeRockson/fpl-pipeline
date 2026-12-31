@@ -1,0 +1,30 @@
+{
+  "snapshot_date": "2026-12-31",
+  "fetched_at": "2026-12-31T00:52:57+00:00",
+  "current_gameweek": 18,
+  "players": 695,
+  "players_with_news": 211,
+  "fixtures": 380,
+  "files": [
+    {
+      "file": "bootstrap-static.json.gz",
+      "bytes": 1870765,
+      "sha256": "220d711a7ed21d7b687a7234988c929b50134cdc890e24aaca92511c1ec502e9"
+    },
+    {
+      "file": "fixtures.json.gz",
+      "bytes": 529795,
+      "sha256": "ac597ab32f0eb9c38b19ff85425a678804db634b5018fa3947f9e154ea2e4b3f"
+    },
+    {
+      "file": "event-17-live.json.gz",
+      "bytes": 523608,
+      "sha256": "e76d3de982362157376330274ce4cd0f86ceb83ead7c5ab48b31d9d58aeb4da0"
+    },
+    {
+      "file": "event-18-live.json.gz",
+      "bytes": 528865,
+      "sha256": "743266a75bbeb6a8355eac522e1992aec6884ee365493cd5a8a75d26c88aa18a"
+    }
+  ]
+}
