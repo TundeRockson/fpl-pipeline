@@ -1,6 +1,6 @@
 """Daily FPL pipeline. The same DAG runs on the laptop and, once a day, in GitHub Actions.
 
-Snapshot, load, parse news, build, freeze. Loading, dbt and the freeze run in a separate Python
+Snapshot, load, parse news, build, freeze, status. Loading, dbt and the freeze run in a separate Python
 environment (FPL_PYTHON) so dbt's dependencies never have to agree with Airflow's.
 """
 
@@ -69,7 +69,14 @@ def fpl_daily():
 
         return freeze_forecast(database, os.path.join(store, "forecasts"))
 
-    (take_snapshot() >> load(DATABASE, STORE) >> parse_news(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE))
+    @task.external_python(python=ANALYTICS_PYTHON, expect_airflow=False)
+    def status(database, store):
+        from fpl.status import write_status
+
+        return write_status(database, store)
+
+    (take_snapshot() >> load(DATABASE, STORE) >> parse_news(DATABASE, STORE) >> build() >> freeze(DATABASE, STORE)\
+     >> status(DATABASE, STORE))
 
 
 fpl_daily()

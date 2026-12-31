@@ -89,7 +89,7 @@ jobs:
                                                "players", "players_with_news", "fixtures")}))
           EOF
           git add data runs
-          for extra in forecasts news; do
+          for extra in forecasts news status; do
             if [ -d "$extra" ]; then git add "$extra"; fi
           done
           git commit -m "Snapshot $day"

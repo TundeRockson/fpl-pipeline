@@ -36,7 +36,9 @@ set of requests a day and pauses between them.
    is never written again, and the branch's commit history shows when each version was saved. Once the
    gameweek is played, `forecast_scores` measures it.
 
-The DAG runs these as five tasks: snapshot, load, parse news, build, freeze. Everything after the snapshot runs in a separate
+The DAG runs these as six tasks: snapshot, load, parse news, build, freeze, status. The last writes
+`status/status.json` for the public status page; only a run that gets that far writes it, so a stale file means a
+failed or missed run. Everything after the snapshot runs in a separate
 Python environment so dbt's dependencies never have to agree with Airflow's.
 
 ## Rules against a model
