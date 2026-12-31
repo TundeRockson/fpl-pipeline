@@ -5,6 +5,7 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-31 | The project's BigQuery quota is 31,457 MiB (about 30.7 GiB) of queries a day | 31 days of that stays under the free 1 TiB a month, so a runaway query is refused instead of billed; a normal day uses about 1 GiB |
 | 2026-12-31 | The daily job runs the DAG in the image built from the repo's Dockerfile, with layers cached between runs | Local and scheduled runs use one environment, so a dependency can't work on the laptop and break at 06:17 |
 | 2026-12-31 | Airflow is pinned with its constraints file in the image | Installing the pipeline's own packages must never move Airflow's version underneath it |
 | 2026-12-31 | Raw snapshot tables and `player_daily` are partitioned by month, not by day | A day of snapshots is about 700 rows; daily partitions would be thousands of tiny files, which BigQuery advises against |
