@@ -12,7 +12,7 @@ teams as (
     select * from {{ ref('stg_fpl__teams') }}
 ),
 
-news as (
+news_parsed as (
     select * from {{ ref('stg_news__parsed') }}
 ),
 {% if is_incremental() %}
@@ -37,9 +37,15 @@ players_in_scope as (
 ),
 
 parsed_news as (
-    select news, news_added_date, reason, body_part, expected_return_date
-    from news
-    where parser <> 'review'
+    -- qualified, because BigQuery reads a bare name that matches a CTE as the whole row
+    select
+        news_parsed.news,
+        news_parsed.news_added_date,
+        news_parsed.reason,
+        news_parsed.body_part,
+        news_parsed.expected_return_date
+    from news_parsed
+    where news_parsed.parser <> 'review'
 ),
 
 joined as (
