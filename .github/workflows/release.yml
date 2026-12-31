@@ -44,6 +44,8 @@ jobs:
           python -m fpl load-duckdb --database fpl.duckdb --snapshots "$store/data" --history "$store/history" \
             --forecasts "$store/forecasts" --news "$store/news/parsed.csv"
           cd dbt && dbt deps --quiet && dbt build
+          # single-file docs site: every model, column note, test and the lineage graph
+          dbt docs generate --static
 
       - name: Write and publish the release
         env:
@@ -51,6 +53,7 @@ jobs:
         run: |
           day="$(date -u +%F)"
           python -m fpl release --database fpl.duckdb --out release
+          cp dbt/target/static_index.html release/dbt_docs.html
           python - > notes.md <<'PY'
           import json
           m = json.load(open("release/release.json"))
