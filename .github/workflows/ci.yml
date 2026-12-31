@@ -56,9 +56,10 @@ jobs:
             -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" fpl-pipeline:ci bash -c '
               set -e
               airflow db migrate > /dev/null
+              airflow dags reserialize
               airflow dags list-import-errors -o plain | tee /tmp/errors
               ! grep -q "fpl_daily" /tmp/errors
-              airflow dags list -o plain | grep -q fpl_daily
+              airflow dags list -o plain | grep fpl_daily
               /home/airflow/analytics/bin/dbt --version
               /home/airflow/analytics/bin/python -c "import duckdb, google.cloud.bigquery, anthropic"'
 
