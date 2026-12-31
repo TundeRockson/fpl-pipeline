@@ -56,7 +56,9 @@ requests a day and pauses between them.
 The DAG runs these as seven tasks: snapshot, load, parse news, build, freeze, status, publish to BigQuery. The last writes
 `status/status.json` for the public status page; only a run that gets that far writes it, so a stale file means a
 failed or missed run. Everything after the snapshot runs in a separate
-Python environment so dbt's dependencies never have to agree with Airflow's.
+Python environment so dbt's dependencies never have to agree with Airflow's. GitHub Actions runs the DAG inside the
+image built from this repo's `Dockerfile`, the same one `docker compose` uses locally, and CI checks on every pull
+request that the image builds and the DAG loads in it.
 
 ## Rules against a model
 
@@ -97,6 +99,12 @@ the raw tables to BigQuery (project `fpl-pipeline-519400`, US) in free batch loa
 project there, and fails if any mart's row count differs between the two. GitHub Actions signs in to Google
 Cloud with Workload Identity Federation, so no service account key exists; `scripts/setup_gcp.sh` is the
 one-time setup. Every query is capped at 1 GB scanned, and a $1 budget alert watches the project.
+
+The daily BigQuery work is kept small on purpose. The raw snapshot tables are partitioned by month on
+`snapshot_date`, and a run replaces only the current month's partition. `player_daily` is incremental, partitioned
+the same way and clustered by player, so a run rewrites one month. `player_gameweeks` is incremental and clustered by
+season and player, and a run merges only the current season, since past seasons never change. A run that needs a full
+rebuild is started by hand with the `full_refresh` option.
 
 ## Open dataset
 
@@ -157,7 +165,7 @@ cd ..
 python -m fpl freeze --database fpl.duckdb --out forecasts  # only writes before the deadline
 ```
 
-Airflow runs locally in Docker:
+Airflow runs locally in the same Docker image the daily job uses:
 
 ```bash
 echo "AIRFLOW_UID=$(id -u)" > .env

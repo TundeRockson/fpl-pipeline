@@ -5,7 +5,15 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
-| 2026-12-31 | BigQuery gets a full reload of the raw tables each day rather than appends | The raw layer is a few MB and batch loads are free; a reload can't drift from the snapshots branch |
+| 2026-12-31 | The daily job runs the DAG in the image built from the repo's Dockerfile, with layers cached between runs | Local and scheduled runs use one environment, so a dependency can't work on the laptop and break at 06:17 |
+| 2026-12-31 | Airflow is pinned with its constraints file in the image | Installing the pipeline's own packages must never move Airflow's version underneath it |
+| 2026-12-31 | Raw snapshot tables and `player_daily` are partitioned by month, not by day | A day of snapshots is about 700 rows; daily partitions would be thousands of tiny files, which BigQuery advises against |
+| 2026-12-31 | A daily run reloads the current month's raw partition, and last month's too in a month's first three days | A late fix to the last days of a month still reaches BigQuery without reloading everything |
+| 2026-12-31 | `player_daily` rebuilds whole months (insert overwrite) and `player_gameweeks` merges only the newest season | A partition is replaced whole, so the model returns whole months; past seasons never change, so only the current one is merged |
+| 2026-12-31 | `player_daily` reads a month of extra history on incremental runs | The first rebuilt day still needs the day before it for `price_change` |
+| 2026-12-31 | `player_gameweeks` is clustered, not partitioned | At about 250,000 rows it is far below the size where partitions pay off; clustering by season and player does the pruning |
+| 2026-12-31 | The publish step clears any expiry on BigQuery datasets, tables and partitions | The project began in the BigQuery sandbox, which expires everything after 60 days; the check stays in case billing ever lapses |
+| 2026-12-31 | BigQuery gets a full reload of the raw tables each day rather than appends (replaced the same day by monthly partitions, above) | The raw layer is a few MB and batch loads are free; a reload can't drift from the snapshots branch |
 | 2026-12-31 | The daily run fails if any mart's row count differs between DuckDB and BigQuery | The same models run on two engines; a silent difference in SQL behaviour would otherwise go unnoticed |
 | 2026-12-31 | The snapshot is committed even when a later task fails | A failed BigQuery step shouldn't lose a day of prices and news that can't be fetched again |
 | 2026-12-30 | GitHub Actions reaches Claude through Workload Identity Federation, not an API key | Nothing long-lived to leak or rotate, and the rule only trusts runs from this repo's main branch |
