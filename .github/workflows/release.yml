@@ -1,0 +1,67 @@
+name: weekly dataset release
+
+on:
+  schedule:
+    # Mondays 08:23 UTC, after the daily run
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DBT_PROFILES_DIR: .
+      FPL_DUCKDB_PATH: ${{ github.workspace }}/fpl.duckdb
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Get the snapshots branch
+        run: |
+          git fetch --depth 1 origin snapshots
+          git worktree add "$RUNNER_TEMP/snapshots" FETCH_HEAD
+
+      - name: Build the warehouse
+        run: |
+          store="$RUNNER_TEMP/snapshots"
+          python -m fpl load-duckdb --database fpl.duckdb --snapshots "$store/data" --history "$store/history" \
+            --forecasts "$store/forecasts" --news "$store/news/parsed.csv"
+          cd dbt && dbt deps --quiet && dbt build
+
+      - name: Write and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day="$(date -u +%F)"
+          python -m fpl release --database fpl.duckdb --out release
+          python - > notes.md <<'PY'
+          import json
+          m = json.load(open("release/release.json"))
+          r = m["rows"]
+          print(f"Daily player snapshots from {m['daily_snapshots_from']} to {m['daily_snapshots_to']} "
+                f"({r['player_daily']:,} rows) and every player gameweek since 2016-17 "
+                f"({r['player_gameweeks']:,} rows). Column notes are in data_dictionary.md.")
+          PY
+          # a rerun on the same day replaces that day's files
+          if gh release view "data-$day" >/dev/null 2>&1; then
+            gh release upload "data-$day" release/* --clobber
+          else
+            gh release create "data-$day" release/* --title "FPL data, $day" --notes-file notes.md
+          fi

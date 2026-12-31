@@ -40,6 +40,10 @@ def main(argv=None):
     bq.add_argument("--database", default="fpl.duckdb")
     bq.add_argument("--project", required=True)
 
+    rel = sub.add_parser("release", help="write the open dataset: Parquet files and a data dictionary")
+    rel.add_argument("--database", default="fpl.duckdb")
+    rel.add_argument("--out", default="release")
+
     frz = sub.add_parser("freeze", help="save the next gameweek's forecast if its deadline hasn't passed")
     frz.add_argument("--database", default="fpl.duckdb")
     frz.add_argument("--out", default="forecasts")
@@ -66,6 +70,9 @@ def main(argv=None):
         elif args.command == "publish-bigquery":
             from fpl.bigquery import publish
             result = publish(args.database, args.project)
+        elif args.command == "release":
+            from fpl.release import build_release
+            result = build_release(args.database, args.out)
         elif args.command == "freeze":
             from fpl.forecast import freeze
             result = freeze(args.database, args.out)

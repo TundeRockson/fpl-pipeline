@@ -95,6 +95,7 @@ again over only the players who played, since the many who don't play flatter ev
 | `int_players` | One row per player per season, keyed on the player code that survives FPL's yearly id reset |
 | `player_gameweeks` | One row per player per gameweek, every season since 2016-17, under a model contract |
 | `stg_news__parsed` | One row per news line and posted date, with the parser that read it |
+| `player_daily` | One row per player per snapshot day, with the parsed news |
 | `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
 | `stg_forecasts__frozen` | One row per player per frozen gameweek forecast |
 | `forecast_scores` | One row per frozen gameweek and method, once the gameweek has finished |
@@ -128,6 +129,18 @@ docker compose up -d
 ## Versions
 
 Airflow 3.4.1, Python 3.12, dbt-core 1.9 to 1.12 with dbt-duckdb and dbt-bigquery, dbt_utils 1.3.0.
+
+## Open dataset
+
+Every Monday a workflow publishes a GitHub release named `data-<date>` with two Parquet files and a data
+dictionary written from the dbt model docs:
+
+| File | Grain |
+| --- | --- |
+| `player_daily.parquet` | One row per player per day since 30 December 2026: price, ownership, status, injury news and its parsed fields |
+| `player_gameweeks.parquet` | One row per player per gameweek, every season since 2016-17 |
+
+`release.json` beside them gives row counts and a checksum for each file.
 
 ## Two warehouses
 

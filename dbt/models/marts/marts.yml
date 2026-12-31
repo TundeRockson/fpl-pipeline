@@ -12,37 +12,53 @@ models:
             combination_of_columns: [season, gameweek, player_code]
     columns:
       - name: season
+        description: "Season, such as 2024-25."
         data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
       - name: gameweek
+        description: "Gameweek, 1 to 38."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: player_code
+        description: "FPL's lasting player id; the same across seasons."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
         data_tests: [not_null]
       - name: player_id
+        description: "FPL's player id for that season; it resets every season."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: web_name
+        description: "The short name FPL shows for the player."
         data_type: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
       - name: position_id
+        description: "1 goalkeeper, 2 defender, 3 midfielder, 4 forward; 5 is a manager, listed only in 2024-25."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: team_code
+        description: "FPL's lasting team id."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: fixtures
+        description: "Fixtures the player's team played that gameweek, 2 for a double; a blank gameweek has no row. Empty for seasons built from daily snapshots, whose live data is per gameweek, not per fixture."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: minutes
+        description: "Minutes played."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: starts
+        description: "Games started."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: total_points
+        description: "FPL points scored."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: goals
+        description: "Goals scored."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: assists
+        description: "Assists, as FPL counts them."
         data_type: "{{ 'int64' if target.type == 'bigquery' else 'bigint' }}"
       - name: expected_goals
+        description: "Expected goals (xG); empty before 2022-23, when FPL started publishing it."
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
       - name: expected_assists
+        description: "Expected assists (xA); empty before 2022-23."
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
       - name: expected_goal_involvements
+        description: "Expected goals plus expected assists."
         data_type: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
 
   - name: forecast_candidates
@@ -83,3 +99,55 @@ models:
           - accepted_values:
               arguments:
                 values: ["forecast", "last 4 average", "FPL expected points"]
+
+  - name: player_daily
+    description: >
+      One row per player per daily snapshot, from 30 December 2026. Prices, ownership and injury news exist only
+      here: the API shows their current value alone, so nothing before the first snapshot can be recovered.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [snapshot_date, player_code]
+    columns:
+      - name: season
+        description: Season of the snapshot, such as 2026-27.
+      - name: snapshot_date
+        description: The UTC date the snapshot was taken.
+        data_tests: [not_null]
+      - name: player_code
+        description: FPL's lasting player id; the same across seasons.
+        data_tests: [not_null]
+      - name: player_id
+        description: FPL's player id for that season; it resets every season.
+      - name: web_name
+        description: The short name FPL shows for the player.
+      - name: team_short_name
+        description: Three-letter team code, such as ARS.
+      - name: position
+        description: GKP, DEF, MID or FWD. MGR is kept for the managers FPL listed in 2024-25, in case they return.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [GKP, DEF, MID, FWD, MGR]
+      - name: status
+        description: "FPL's availability flag: a available, d doubtful, i injured, s suspended, u unavailable, n not eligible."
+      - name: price
+        description: Price in millions of pounds, as FPL shows it.
+      - name: price_change
+        description: Change in price since the player's previous snapshot; empty on his first.
+      - name: selected_by_percent
+        description: Percentage of FPL managers who own the player.
+      - name: fpl_expected_points_next
+        description: FPL's own expected points for the next gameweek (ep_next).
+      - name: chance_of_playing_next_round
+        description: FPL's percentage chance of playing; empty when FPL gives none.
+      - name: news
+        description: FPL's news line, as written.
+      - name: news_added_at
+        description: When FPL posted the news line, UTC.
+      - name: news_reason
+        description: "Parsed reason: injury, illness, fitness, suspension, international_duty, loan_out, left_club or other."
+      - name: news_body_part
+        description: Parsed body part, when the news names one.
+      - name: news_expected_return_date
+        description: Parsed expected return or suspension end date, when the news gives one.
