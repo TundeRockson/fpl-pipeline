@@ -51,4 +51,27 @@ def publish(database, project, dbt="dbt", project_dir="dbt"):
     env = {**os.environ, "DBT_TARGET": "prod", "BQ_PROJECT": project, "DBT_PROFILES_DIR": "."}
     for args in (["deps", "--quiet"], ["build"]):
         subprocess.run([dbt, *args], cwd=project_dir, env=env, check=True)
-    return {"loaded": loaded}
+    return {"loaded": loaded, "marts": compare_marts(database, project)}
+
+
+def compare_marts(database, project):
+    """Fail if any mart has a different row count in BigQuery than in DuckDB. Reads table
+    metadata, so it costs nothing."""
+    import duckdb
+    from google.cloud import bigquery
+
+    client = bigquery.Client(project=project, location=LOCATION)
+    con = duckdb.connect(str(database), read_only=True)
+    marts = [r[0] for r in con.execute(
+        "select table_name from information_schema.tables where table_schema = 'marts' order by 1").fetchall()]
+    counts, mismatched = {}, []
+    for mart in marts:
+        local = con.execute(f"select count(*) from marts.{mart}").fetchone()[0]
+        remote = client.get_table(f"{project}.marts.{mart}").num_rows
+        counts[mart] = local
+        if local != remote:
+            mismatched.append(f"{mart}: DuckDB {local}, BigQuery {remote}")
+    con.close()
+    if mismatched:
+        raise RuntimeError("marts differ between warehouses: " + "; ".join(mismatched))
+    return counts
