@@ -29,7 +29,7 @@ set of requests a day and pauses between them.
 6. **News.** `python -m fpl parse-news` turns each new line of player news into fields: reason, body part,
    expected return date, chance of playing, and the club for a transfer. Rules handle FPL's usual templates;
    Claude (`claude-haiku-5-5`, with structured output) sees only lines no rule matches, at most 40 a run, and
-   only when `ANTHROPIC_API_KEY` is set. A line neither can read goes to a review queue, and a dbt test warns
+   only once Claude access is set up (keyless in GitHub Actions; see below). A line neither can read goes to a review queue, and a dbt test warns
    while any are waiting. Each line is parsed once and kept in `news/parsed.csv` on the `snapshots` branch.
 7. **Forecast.** `python -m fpl freeze` saves the next gameweek's forecast to `forecasts/<season>/` on the
    `snapshots` branch. Each run before the deadline replaces it with a fresher one; after the deadline the file
@@ -43,8 +43,18 @@ Python environment so dbt's dependencies never have to agree with Airflow's.
 
 On 30 December 2026, four rules read 133 of the 136 distinct news lines in the API. FPL writes nearly all of
 them from a template. So the model isn't the main parser; it's the challenger. Both are scored field by field
-on hand-labeled lines in `evals/news_labels.csv` with `python -m fpl eval-news` (add `--model` to score Claude
+on hand-labeled lines in `evals/news_labels.csv` with `python -m fpl eval-news` (the `--model` flag scores Claude
 too). CI scores the rules on every push and never calls the model, so it costs nothing.
+
+### Claude access without a stored key
+
+GitHub Actions signs in to the Claude API with Workload Identity Federation: each run asks GitHub for a
+short-lived identity token, and Anthropic trades it for an access token that lasts ten minutes. No API key is
+stored anywhere. A federation rule in the Claude Console only accepts tokens from this repo's `main` branch.
+The four ids it needs are repo variables, not secrets, since none of them grants access on its own:
+`ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_FEDERATION_RULE_ID` and
+`ANTHROPIC_WORKSPACE_ID`. Until they're set, the pipeline runs on the rules alone. To score Claude, run the
+"score the news parsers" workflow by hand.
 
 ## The forecast
 

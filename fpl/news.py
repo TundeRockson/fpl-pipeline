@@ -127,6 +127,13 @@ class CallCapReached(RuntimeError):
     pass
 
 
+def model_configured():
+    """True with an API key, or with a GitHub token file and federation rule set up."""
+    token_file = os.environ.get("ANTHROPIC_IDENTITY_TOKEN_FILE")
+    federated = bool(os.environ.get("ANTHROPIC_FEDERATION_RULE_ID") and token_file and Path(token_file).is_file())
+    return bool(os.environ.get("ANTHROPIC_API_KEY")) or federated
+
+
 # --- the pipeline step ---
 
 CACHE_COLUMNS = ["news", "added_date", *FIELDS, "parser", "parsed_at", "error"]
@@ -163,7 +170,7 @@ def parse_new_lines(database, cache_path, use_model=None):
     con.close()
 
     if use_model is None:
-        use_model = bool(os.environ.get("ANTHROPIC_API_KEY"))
+        use_model = model_configured()
     model = ModelParser() if use_model else None
 
     new_rows, counts = [], {"rules": 0, "model": 0, "review": 0}
@@ -226,7 +233,10 @@ def _normalise(field, value):
 def evaluate(labels_path, use_model=False):
     """Score the rules, and the model if asked, field by field against hand labels."""
     with open(labels_path, newline="") as f:
-        labels = [r for r in csv.DictReader(f) if r.get("reason")]
+        reader = csv.DictReader(f)
+        labels = [r for r in reader if r.get("reason")]
+    # only score the fields the labels file has columns for
+    fields = [f for f in FIELDS if f in reader.fieldnames]
     parsers = {"rules": parse_rules}
     model = None
     if use_model:
@@ -235,7 +245,7 @@ def evaluate(labels_path, use_model=False):
 
     results = {}
     for name, parse in parsers.items():
-        correct = dict.fromkeys(FIELDS, 0)
+        correct = dict.fromkeys(fields, 0)
         unparsed, misses = 0, []
         for label in labels:
             added = date.fromisoformat(label["added_date"])
@@ -245,7 +255,7 @@ def evaluate(labels_path, use_model=False):
                 misses.append({"news": label["news"], "field": "all", "got": None})
                 continue
             got = parsed.model_dump()
-            for field in FIELDS:
+            for field in fields:
                 if _normalise(field, got[field]) == _normalise(field, label.get(field)):
                     correct[field] += 1
                 else:

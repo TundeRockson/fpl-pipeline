@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  # lets the job ask GitHub for a short-lived identity token, which Anthropic trades for an access token
+  id-token: write
 
 concurrency:
   group: snapshot
@@ -53,10 +55,21 @@ jobs:
           python -m venv "$RUNNER_TEMP/analytics"
           "$RUNNER_TEMP/analytics/bin/pip" install -r requirements.txt
 
+      - name: Get an identity token for Claude
+        # keyless: skipped until the federation ids are saved as repo variables
+        if: vars.ANTHROPIC_FEDERATION_RULE_ID != ''
+        run: |
+          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -r .value > "$RUNNER_TEMP/anthropic-jwt"
+          echo "ANTHROPIC_IDENTITY_TOKEN_FILE=$RUNNER_TEMP/anthropic-jwt" >> "$GITHUB_ENV"
+
       - name: Run the DAG
         env:
-          # optional: without it, news lines no rule matches wait in the review queue
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
         run: |
           day="$(date -u +%F)"
           airflow db migrate

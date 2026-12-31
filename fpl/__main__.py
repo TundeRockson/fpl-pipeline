@@ -27,7 +27,7 @@ def main(argv=None):
     load.add_argument("--forecasts", default="forecasts")
     load.add_argument("--news", default="news/parsed.csv")
 
-    news = sub.add_parser("parse-news", help="parse news lines not seen before; the model is used if ANTHROPIC_API_KEY is set")
+    news = sub.add_parser("parse-news", help="parse news lines not seen before; Claude is used once access is set up")
     news.add_argument("--database", default="fpl.duckdb")
     news.add_argument("--cache", default="news/parsed.csv")
 
