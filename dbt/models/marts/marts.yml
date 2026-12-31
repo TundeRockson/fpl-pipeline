@@ -2,10 +2,17 @@ version: 2
 
 models:
   - name: player_gameweeks
-    description: One row per player per gameweek, every season from 2016-17 to now.
+    description: >
+      One row per player per gameweek, every season from 2016-17 to now. Incremental: a daily run merges only the
+      newest season, since past seasons never change. Clustered by season and player in BigQuery.
     config:
       contract:
         enforced: true
+      materialized: incremental
+      incremental_strategy: "{{ 'merge' if target.type == 'bigquery' else 'delete+insert' }}"
+      unique_key: [season, gameweek, player_code]
+      on_schema_change: fail
+      cluster_by: [season, player_code]
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -104,6 +111,14 @@ models:
     description: >
       One row per player per daily snapshot, from 30 December 2026. Prices, ownership and injury news exist only
       here: the API shows their current value alone, so nothing before the first snapshot can be recovered.
+      Incremental: a daily run rebuilds only the current month (and the one before in a month's first three
+      days). In BigQuery the table is partitioned by month on snapshot_date and clustered by player.
+    config:
+      materialized: incremental
+      incremental_strategy: "{{ 'insert_overwrite' if target.type == 'bigquery' else 'delete+insert' }}"
+      unique_key: [snapshot_date, player_code]
+      on_schema_change: fail
+      cluster_by: [player_code]
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

@@ -3,6 +3,19 @@ with
 player_gameweeks as (
     select * from {{ ref('int_player_gameweeks') }}
 ),
+{% if is_incremental() %}
+existing as (
+    select * from {{ this }}
+),
+{% endif %}
+in_scope as (
+    select *
+    from player_gameweeks
+    {% if is_incremental() %}
+    -- past seasons never change, so a daily run only merges the newest one
+    where season >= (select max(season) from existing)
+    {% endif %}
+),
 
 final as (
     select
@@ -22,7 +35,7 @@ final as (
         cast(expected_goals as {{ dbt.type_float() }}) as expected_goals,
         cast(expected_assists as {{ dbt.type_float() }}) as expected_assists,
         cast(expected_goals + expected_assists as {{ dbt.type_float() }}) as expected_goal_involvements
-    from player_gameweeks
+    from in_scope
 )
 
 select * from final
