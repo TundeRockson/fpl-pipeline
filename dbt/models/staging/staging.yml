@@ -32,6 +32,10 @@ models:
         data_tests: [unique, not_null]
 
   - name: stg_history__gameweeks
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, player_id, fixture_id, gameweek]
     columns:
       - name: gameweek
         description: 1 to 38 in every season, after the 2019-20 renumbering is undone.

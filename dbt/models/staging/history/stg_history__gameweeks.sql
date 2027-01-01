@@ -6,7 +6,8 @@ source_rows as (
 ),
 
 final as (
-    select
+    -- the 2025-26 file repeats some rows exactly; rows that differ are kept, so the unique test catches them
+    select distinct
         season,
         cast(element as {{ dbt.type_int() }}) as player_id,
         cast(fixture as {{ dbt.type_int() }}) as fixture_id,
