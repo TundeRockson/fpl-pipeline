@@ -128,25 +128,38 @@ dictionary written from the dbt model docs:
 | `dbt/` | The dbt project: `staging`, `intermediate`, `marts`, macros and tests |
 | `tests/` | Python tests, with small saved samples of each API response |
 | `.github/workflows/` | `snapshot.yml` for the daily run, `ci.yml` for tests and a full dbt build on every push |
-| `docs/pipeline.svg` | The diagram above |
+| `docs/` | The pictures in this README |
 | `scripts/setup_gcp.sh` | One-time Google Cloud setup: service account, keyless sign-in for GitHub |
 | `DECISIONS.md` | A dated log of every design choice and data fix |
 
-## Models so far
+## The 16 models
+
+![The dbt lineage graph, from nine raw tables to four marts](docs/lineage.png)
 
 | Model | Grain |
 | --- | --- |
+| **Staging** | |
 | `stg_fpl__snapshot_seasons` | One row per snapshot date, with its season |
 | `stg_fpl__players` | One row per player per snapshot date |
+| `stg_fpl__teams` | One row per club per season, from the newest snapshot |
+| `stg_fpl__gameweeks` | One row per gameweek, with its deadline and whether it has finished |
+| `stg_fpl__fixtures` | One row per match, with kickoff time and score |
 | `stg_fpl__live` | One row per player per gameweek, from the newest snapshot of that gameweek |
-| `stg_history__gameweeks` | One row per player per fixture, past seasons |
-| `int_players` | One row per player per season, keyed on the player code that survives FPL's yearly id reset |
-| `player_gameweeks` | One row per player per gameweek, every season since 2016-17, under a model contract |
+| `stg_history__players` | One row per player per past season |
+| `stg_history__gameweeks` | One row per player per fixture, past seasons, with exact repeats dropped |
 | `stg_news__parsed` | One row per news line and posted date, with the parser that read it |
-| `player_daily` | One row per player per snapshot day, with the parsed news |
-| `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
 | `stg_forecasts__frozen` | One row per player per frozen gameweek forecast |
+| **Intermediate** | |
+| `int_players` | One row per player per season, keyed on the player code that survives FPL's yearly id reset |
+| `int_player_gameweeks` | One row per player per gameweek, with double gameweeks added together |
+| **Marts** | |
+| `player_daily` | One row per player per snapshot day, with the parsed news |
+| `player_gameweeks` | One row per player per gameweek, every season since 2016-17, under a model contract |
+| `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
 | `forecast_scores` | One row per frozen gameweek and method, once the gameweek has finished |
+
+[Real rows from each layer](https://tunderockson.com/fpl/#tables) are in the write-up, and every column is described in
+the [dbt docs](https://tunderockson.com/fpl/docs/).
 
 ## Running it
 
@@ -166,13 +179,26 @@ cd ..
 python -m fpl freeze --database fpl.duckdb --out forecasts  # only writes before the deadline
 ```
 
-Airflow runs locally in the same Docker image the daily job uses:
+### Airflow
+
+There is no Airflow server to visit: GitHub Actions starts Airflow in a container once a day, runs the DAG and throws
+the container away. To see its screens, run it locally in the same Docker image the daily job uses:
 
 ```bash
+git worktree add --detach store origin/snapshots   # the saved data, where the DAG looks for it
 echo "AIRFLOW_UID=$(id -u)" > .env
-docker compose up airflow-init
+docker compose up airflow-init                     # first time only
 docker compose up -d
 ```
+
+Open http://localhost:8080 and sign in with `airflow` as both the user name and the password. Open `fpl_daily` and turn
+on its switch, since new DAGs start paused. **Trigger** starts another run. A local run writes only to `store/` and
+skips BigQuery. `docker compose down` stops it.
+
+The `store` line can't be skipped. Without the past seasons, the build fails with
+`Table with name history_gameweeks does not exist!`
+
+![A local run in Airflow with all seven tasks green](docs/airflow-run.png)
 
 ## Versions
 
