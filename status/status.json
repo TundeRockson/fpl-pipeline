@@ -1,11 +1,11 @@
 {
-  "generated_at": "2027-01-01T03:51:17+00:00",
+  "generated_at": "2027-01-01T14:56:45+00:00",
   "last_snapshot": {
     "snapshot_date": "2027-01-01",
-    "fetched_at": "2027-01-01T03:51:05+00:00",
+    "fetched_at": "2027-01-01T14:56:34+00:00",
     "current_gameweek": 18,
     "players": 695,
-    "players_with_news": 213,
+    "players_with_news": 212,
     "fixtures": 380
   },
   "next_gameweek": {
@@ -32,10 +32,10 @@
     },
     {
       "snapshot_date": "2027-01-01",
-      "fetched_at": "2027-01-01T03:51:05+00:00",
+      "fetched_at": "2027-01-01T14:56:34+00:00",
       "current_gameweek": 18,
       "players": 695,
-      "players_with_news": 213,
+      "players_with_news": 212,
       "fixtures": 380
     }
   ],
@@ -44,7 +44,7 @@
       "season": "2026-27",
       "gameweek": 19,
       "deadline_at": "2027-01-01T18:30:00+00:00",
-      "frozen_at": "2027-01-01T03:51:17+00:00",
+      "frozen_at": "2027-01-01T14:56:45+00:00",
       "model_version": "v1",
       "players": 695,
       "top": [
@@ -73,15 +73,15 @@
   ],
   "forecast_scores": [],
   "news": {
-    "lines": 206,
+    "lines": 212,
     "by_parser": {
-      "rules": 203,
+      "rules": 209,
       "model": 3
     },
     "waiting_for_review": []
   },
   "bigquery": {
     "state": "ok",
-    "finished_at": "2027-01-01T03:52:48+00:00"
+    "finished_at": "2027-01-01T14:58:17+00:00"
   }
 }
