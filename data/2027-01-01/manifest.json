@@ -1,0 +1,30 @@
+{
+  "snapshot_date": "2027-01-01",
+  "fetched_at": "2027-01-01T03:51:05+00:00",
+  "current_gameweek": 18,
+  "players": 695,
+  "players_with_news": 213,
+  "fixtures": 380,
+  "files": [
+    {
+      "file": "bootstrap-static.json.gz",
+      "bytes": 1871936,
+      "sha256": "d8d0b9f945125fc72e1c99d756b29fd128fb039960d4298992cb4d6fb8b42ac5"
+    },
+    {
+      "file": "fixtures.json.gz",
+      "bytes": 529811,
+      "sha256": "4bf2b01921bbc4c679be67db50319f96aec8227a0329f4deebcc14dda3b66660"
+    },
+    {
+      "file": "event-17-live.json.gz",
+      "bytes": 523608,
+      "sha256": "e76d3de982362157376330274ce4cd0f86ceb83ead7c5ab48b31d9d58aeb4da0"
+    },
+    {
+      "file": "event-18-live.json.gz",
+      "bytes": 529417,
+      "sha256": "06744d2b93fd9474adbaf61cb4289f740bde57cdbb3867d7bddc906c79e87176"
+    }
+  ]
+}
