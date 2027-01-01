@@ -158,8 +158,7 @@ dictionary written from the dbt model docs:
 | `forecast_candidates` | One row per player for the next gameweek, as of the newest snapshot |
 | `forecast_scores` | One row per frozen gameweek and method, once the gameweek has finished |
 
-[Real rows from each layer](https://tunderockson.com/fpl/#tables) are in the write-up, and every column is described in
-the [dbt docs](https://tunderockson.com/fpl/docs/).
+Every column is described in the [dbt docs](https://tunderockson.com/fpl/docs/).
 
 ## Running it
 
