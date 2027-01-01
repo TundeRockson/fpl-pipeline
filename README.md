@@ -19,7 +19,7 @@ honestly afterward.
 | | |
 | --- | --- |
 | **Never loses a day** | The snapshot is the first task, and it's committed even if a later task fails. A schema check stops the run before saving anything FPL has quietly renamed. |
-| **Rules before a model** | Four pattern rules read 133 of 136 injury news lines; Claude Haiku 5.5 reads only what's left. Scored on hand labels: rules 134/136, Claude 136/136, about 2 cents for all of them. |
+| **Rules before a model** | Four pattern rules read 134 of 136 injury news lines; Claude Haiku 5.5 reads only what's left. Scored on hand labels: rules 134/136, Claude 136/136, about 2 cents for all of them. |
 | **A forecast on the record** | Frozen before each deadline, never touched after, and scored against FPL's own expected points. The commit history proves when each was saved. |
 | **One project, two warehouses** | The same dbt models build in DuckDB and BigQuery, and the run fails if any mart's row count differs between them. |
 | **No stored keys** | GitHub Actions reaches Claude and Google Cloud with short-lived identity tokens, trusted only from this repo's `main` branch. |
@@ -63,7 +63,7 @@ request that the image builds and the DAG loads in it.
 
 ## Rules against a model
 
-On 30 December 2026, four rules read 133 of the 136 distinct news lines in the API. FPL writes nearly all of
+On 30 December 2026, four rules read 134 of the 136 distinct news lines in the API. FPL writes nearly all of
 them from a template. So the model isn't the main parser; it's the challenger. Both are scored field by field
 on hand-labeled lines in `evals/news_labels.csv` with `python -m fpl eval-news` (the `--model` flag scores Claude
 too). CI scores the rules on every push and never calls the model, so it costs nothing.

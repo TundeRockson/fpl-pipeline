@@ -24,7 +24,7 @@ the reason should be here.
 | 2026-12-31 | The snapshot is committed even when a later task fails | A failed BigQuery step shouldn't lose a day of prices and news that can't be fetched again |
 | 2026-12-30 | GitHub Actions reaches Claude through Workload Identity Federation, not an API key | Nothing long-lived to leak or rotate, and the rule only trusts runs from this repo's main branch |
 | 2026-12-30 | The first labels cover reason only; the evaluation scores only the columns the labels file has | Reason is the judgment call; the other fields are copied from the text and can be labeled later |
-| 2026-12-30 | News is parsed by rules first; Claude only sees lines no rule matches | Four rules read 133 of 136 lines; paying a model to do a regex's job would be waste, and the head-to-head is the more honest result |
+| 2026-12-30 | News is parsed by rules first; Claude only sees lines no rule matches | Four rules read 134 of 136 lines; paying a model to do a regex's job would be waste, and the head-to-head is the more honest result |
 | 2026-12-30 | Each news line is parsed once and cached with its posted date | The model is paid once per line, the same text in a later season resolves its date against its own posted date, and reruns cost nothing |
 | 2026-12-30 | The model gets at most 40 calls a run; lines past that go to review | A hard ceiling on spend if FPL changes its templates and every line suddenly misses the rules |
 | 2026-12-30 | An "expected back" day and month without a year takes the posted year, or the next year when the month is more than a month earlier than the posting | FPL never writes the year; "2 Jan" posted in December means January of the next year |
