@@ -5,6 +5,7 @@ the reason should be here.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-31 | Exact repeats in the vaastav files are dropped in staging, and a test fails on any player with two different rows for one fixture in a gameweek | The 2025-26 file lists player 100 (Kroupi.Jr) twice in gameweeks 1 to 9 and player 391 (Gannon-Doak) twice in gameweek 1, and summing both copies doubled their minutes, points, goals and xG. The gameweek is in the key because a 2019-20 match postponed in March 2020 is listed in both gameweeks, with no minutes in the first |
 | 2026-12-31 | A second daily run is scheduled for 18:47 UTC and stops if every step already finished that day | GitHub's scheduled runs can be late or dropped; the first one started eight hours late. If the morning run failed partway, the second takes a fresh snapshot that replaces the morning's, and git keeps both |
 | 2026-12-31 | The BigQuery task writes its own result into the status file | The status file is written before BigQuery runs, so a failure there left the public page looking healthy |
 | 2026-12-31 | Corrected: FPL does keep one price and one ownership figure per gameweek (its `element-summary` endpoint) | Earlier notes here said past prices and ownership can't be fetched at all; what is lost is the daily movement and the injury news |
