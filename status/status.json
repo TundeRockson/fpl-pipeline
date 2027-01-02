@@ -1,17 +1,17 @@
 {
-  "generated_at": "2027-01-01T14:56:45+00:00",
+  "generated_at": "2027-01-02T00:18:32+00:00",
   "last_snapshot": {
-    "snapshot_date": "2027-01-01",
-    "fetched_at": "2027-01-01T14:56:34+00:00",
-    "current_gameweek": 18,
+    "snapshot_date": "2027-01-02",
+    "fetched_at": "2027-01-02T00:18:18+00:00",
+    "current_gameweek": 19,
     "players": 695,
-    "players_with_news": 212,
+    "players_with_news": 218,
     "fixtures": 380
   },
   "next_gameweek": {
     "season": "2026-27",
-    "gameweek": 19,
-    "deadline_at": "2027-01-01T18:30:00+00:00"
+    "gameweek": 20,
+    "deadline_at": "2027-01-05T18:00:00+00:00"
   },
   "runs": [
     {
@@ -36,6 +36,14 @@
       "current_gameweek": 18,
       "players": 695,
       "players_with_news": 212,
+      "fixtures": 380
+    },
+    {
+      "snapshot_date": "2027-01-02",
+      "fetched_at": "2027-01-02T00:18:18+00:00",
+      "current_gameweek": 19,
+      "players": 695,
+      "players_with_news": 218,
       "fixtures": 380
     }
   ],
@@ -69,19 +77,49 @@
           "points": 6.12
         }
       ]
+    },
+    {
+      "season": "2026-27",
+      "gameweek": 20,
+      "deadline_at": "2027-01-05T18:00:00+00:00",
+      "frozen_at": "2027-01-02T00:18:32+00:00",
+      "model_version": "v1",
+      "players": 695,
+      "top": [
+        {
+          "name": "Barnes",
+          "points": 7.33
+        },
+        {
+          "name": "Haaland",
+          "points": 7.07
+        },
+        {
+          "name": "B.Fernandes",
+          "points": 6.91
+        },
+        {
+          "name": "Rashford",
+          "points": 6.19
+        },
+        {
+          "name": "Thiago",
+          "points": 6.12
+        }
+      ]
     }
   ],
   "forecast_scores": [],
   "news": {
-    "lines": 212,
+    "lines": 221,
     "by_parser": {
-      "rules": 209,
+      "rules": 218,
       "model": 3
     },
     "waiting_for_review": []
   },
   "bigquery": {
     "state": "ok",
-    "finished_at": "2027-01-01T14:58:17+00:00"
+    "finished_at": "2027-01-02T00:19:55+00:00"
   }
 }
